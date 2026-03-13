@@ -1,26 +1,15 @@
 <div align="center">
 
-<br/>
-
-```
- ██████╗ ██████╗ ███████╗███╗   ██╗ █████╗ ██╗ ██████╗ ██╗  ██╗
-██╔═══██╗██╔══██╗██╔════╝████╗  ██║██╔══██╗██║██╔═══██╗╚██╗██╔╝
-██║   ██║██████╔╝█████╗  ██╔██╗ ██║███████║██║██║   ██║ ╚███╔╝ 
-██║   ██║██╔═══╝ ██╔══╝  ██║╚██╗██║██╔══██║██║██║   ██║ ██╔██╗ 
-╚██████╔╝██║     ███████╗██║ ╚████║██║  ██║██║╚██████╔╝██╔╝ ██╗
- ╚═════╝ ╚═╝     ╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝ ╚═════╝ ╚═╝  ╚═╝
-```
+<img src="https://iixeygzkgfwetchjvpvo.supabase.co/storage/v1/object/public/bf-execut/open-aiox-dark.png" alt="OpenAiox Logo" width="600" />
 
 ### **Agent-Driven Development · Orchestration · Automation · Autonomy**
-
-<br/>
 
 ![Status](https://img.shields.io/badge/status-pré--lançamento-orange?style=for-the-badge&logo=rocket)
 ![Build](https://img.shields.io/badge/build-passing-brightgreen?style=for-the-badge&logo=github-actions)
 ![License](https://img.shields.io/badge/license-proprietary-red?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/agents-Claude%20·%20Codex%20·%20OpenClaw-blueviolet?style=for-the-badge&logo=anthropic)
 
-<br/>
+</div>
 
 > *"OpenAiox é o único ambiente onde o dev coda com os melhores agentes cloud durante o dia — e o trabalho continua avançando sem ele à noite."*
 
