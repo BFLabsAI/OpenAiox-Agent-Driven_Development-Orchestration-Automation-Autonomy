@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "skills": {
+    "whatsapp-validate": {
+      "version": "1.0.0",
+      "installedAt": 1773549661910
+    },
+    "skill-creator": {
+      "version": "0.1.0",
+      "installedAt": 1773549963288
+    },
+    "personal-crm": {
+      "version": "1.1.0",
+      "installedAt": 1773550201456
+    },
+    "whatsapp-styling-guide": {
+      "version": "1.0.0",
+      "installedAt": 1773552290670
+    },
+    "agent-browser": {
+      "version": "0.2.0",
+      "installedAt": 1773553746645
+    },
+    "clawddocs": {
+      "version": "1.2.2",
+      "installedAt": 1773554170788
+    },
+    "deep-research-pro": {
+      "version": "1.0.2",
+      "installedAt": 1773554281259
+    },
+    "clawdbot-filesystem": {
+      "version": "1.0.2",
+      "installedAt": 1773554341180
+    },
+    "agent-team-orchestration": {
+      "version": "1.0.0",
+      "installedAt": 1773554467996
+    },
+    "competitor-analyzer": {
+      "version": "1.0.0",
+      "installedAt": 1773554521215
+    },
+    "agency": {
+      "version": "1.0.1",
+      "installedAt": 1773555122123
+    },
+    "consulting": {
+      "version": "3.0.0",
+      "installedAt": 1773555421570
+    }
+  }
+}

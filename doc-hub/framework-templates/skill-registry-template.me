@@ -1,0 +1,54 @@
+# Skill Registry Entry Template (OpenClaw ⇄ AIOX)
+
+```markdown
+---
+skill_id: <skill-name>
+source: <aiox|openclaw|mixed>
+
+# Localizações físicas
+
+aiox_locations:
+  claude: <bf-os/.claude/skills/<skill-name>>
+  agents: <bf-os/.agents/skills/<skill-name>>
+
+openclaw_locations:
+  - <~/.agents/skills/<skill-name>>
+
+last_sync_from_aiox: null
+last_sync_from_openclaw: null
+
+capabilities:
+  - <cap-1>
+  - <cap-2>
+
+description: >
+  Descrição curta do que essa skill faz (em linguagem humana).
+
+activation:
+  openclaw:
+    how:
+      - 'Peça em linguagem natural, ex.: "faz X usando <skill-name>".'
+      - 'Opcional: "usa a skill <skill-name> para...".'
+
+  aiox:
+    claude:
+      how:
+        - 'Dentro do editor Claude, peça: "use a skill <skill-name> para...".'
+    agents:
+      how:
+        - 'Dentro de outros coding editors integrados (Cursor, etc.), peça de forma similar.'
+---
+
+# Skill: <skill-name>
+
+## O que faz
+- Descrever claramente as principais funções dessa skill.
+
+## Quem usa
+- AIOX: listar agentes principais (se fizer sentido).
+- OpenClaw: listar modos de uso (se já houver skill correspondente).
+
+## Como pedir (exemplos)
+- "<exemplo 1>"
+- "<exemplo 2>"
+```

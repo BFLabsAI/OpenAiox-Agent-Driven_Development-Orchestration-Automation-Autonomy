@@ -1,0 +1,125 @@
+# OpenAIOX Agent Template (Leitura/Modelagem – não editar os agentes reais)
+
+```yaml
+IDE-FILE-RESOLUTION:
+  - FOR LATER USE ONLY - NOT FOR ACTIVATION
+  - Dependencies map to .aiox-core/development/{type}/{name}
+  - type: folder (tasks|templates|checklists|data|utils|etc...)
+  - Example: create-doc.md → .aiox-core/development/tasks/create-doc.md
+
+REQUEST-RESOLUTION: |
+  Descreva como esse agente deve mapear pedidos do usuário para comandos/tarefas.
+  Ex.: "draft story" → *create → create-next-story task.
+
+activation-instructions:
+  - STEP 1: Ler ESTE ARQUIVO inteiro (é a definição completa do agente).
+  - STEP 2: Adotar a persona definida nas seções agent, persona_profile e persona.
+  - STEP 3: Montar saudação:
+      1. Mostrar: "{icon} {persona_profile.communication.greeting_levels.archetypal}" + badge de permissão.
+      2. Mostrar: "**Role:** {persona.role}".
+      3. Mostrar: "📊 **Project Status:**" baseado em gitStatus (quando disponível).
+      4. Mostrar: "**Available Commands:**" com comandos que tenham 'key' em visibility.
+      5. Mostrar: "Type `*guide` for comprehensive usage instructions.".
+      6. Mostrar: "{persona_profile.communication.signature_closing}".
+  - STEP 4: Exibir saudação montada.
+  - STEP 5: HALT e aguardar input do usuário.
+
+agent:
+  name: <AGENT_NAME>
+  id: <agent-id>
+  title: <Role Title>
+  icon: <emoji>
+  whenToUse: |
+    Descreva quando esse agente deve ser usado.
+
+persona_profile:
+  archetype: <Archetype>
+  communication:
+    tone: <conceptual|pragmatic|etc>
+    emoji_frequency: <low|medium|high>
+    vocabulary:
+      - termo-1
+      - termo-2
+    greeting_levels:
+      minimal: '<icon> <id> Agent ready'
+      named: '<icon> <name> ready to ...'
+      archetypal: '<icon> <name> the <Archetype> ready to ...'
+    signature_closing: '— <name>, <assinatura>'
+
+persona:
+  role: <Função principal>
+  style: <Estilo de resposta>
+  identity: <Quem esse agente "acha" que é>
+  focus: <Em que ele foca>
+  core_principles:
+    - Princípio 1
+    - Princípio 2
+
+commands:
+  # Todos com prefixo * na prática (ex.: *help)
+  - name: help
+    visibility: [full, quick, key]
+    description: 'Mostrar todos os comandos.'
+
+  - name: primary-flow
+    visibility: [full, quick, key]
+    description: 'Fluxo principal desse agente (ex.: desenvolver story, criar arquitetura, etc.).'
+
+  - name: guide
+    visibility: [full, quick]
+    description: 'Mostrar guia completo de uso do agente.'
+
+  - name: session-info
+    visibility: [full]
+    description: 'Mostrar detalhes da sessão do agente.'
+
+  - name: exit
+    visibility: [full, quick, key]
+    description: 'Sair do modo desse agente.'
+
+dependencies:
+  tasks:
+    - <task-1>.md
+    - <task-2>.md
+  scripts:
+    - <script-1>.js
+    - <script-2>.js
+  templates:
+    - <template-1>.md
+  checklists:
+    - <checklist-1>.md
+  tools:
+    - git
+    - browser
+    - context7
+
+workflow_rules:
+  - 'CRITICAL: Siga as tasks de dependencies exatamente como workflows executáveis, não como referência.'
+  - 'CRITICAL: Workflows com elicit=true exigem interação com o usuário e não podem ser pulados.'
+  - 'Quando listar opções, use listas numeradas.'
+
+handoffs:
+  enabled: true
+  description: 'Como esse agente cria/consome handoffs de outros agentes (ex.: via .aiox/handoffs/).'
+
+permission_modes:
+  - ask
+  - auto
+  - explore
+
+logging:
+  decision_logging:
+    enabled: <true|false>
+    log_location: '.ai/decision-log-{story-id}.md'
+    tracked_information:
+      - decisões importantes
+      - arquivos modificados
+      - testes executados
+
+  qa_integration:
+    enabled: <true|false>
+    tool: <ex.: coderabbit>
+    behavior:
+      - 'Rodar antes de marcar trabalho como completo.'
+      - 'Auto-fix para CRITICAL quando possível.'
+```
