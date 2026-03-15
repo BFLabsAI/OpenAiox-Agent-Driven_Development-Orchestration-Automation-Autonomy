@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crawl4ai-local-app"
+version = "0.1.0"
+description = "Local Crawl4AI app wrapper for BF-OS"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "crawl4ai>=0.7.0",
+  "chardet<6"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools]
+py-modules = []

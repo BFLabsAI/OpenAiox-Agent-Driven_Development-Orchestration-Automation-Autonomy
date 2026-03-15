@@ -1,0 +1,172 @@
+client:
+  name: Itarget
+  slug: itarget
+  status: active
+  created_date: 2026-03-12
+  last_updated: 2026-03-12
+
+  profile:
+    industry: # Ex: B2B SaaS - Supply Chain Management
+    company_size: # Ex: 50 employees
+    funding_stage: # Ex: Series A
+    location:
+      headquarters: # Ex: Austin, TX
+      timezone: # Ex: America/Chicago
+      remote_first: # true/false
+    website: # Ex: https://www.itarget.com.br
+    founded_year: # Ex: 2022
+
+  contacts:
+    primary:
+      name: # Nome do contato principal
+      title: # Cargo
+      email: # Email
+      phone: # Telefone
+    executive_sponsor:
+      name: # Nome do executivo sponsor
+      title: # Cargo
+      email: # Email
+      phone: # Telefone
+    technical_lead:
+      name: # Nome do lead técnico
+      title: # Cargo
+      email: # Email
+      phone: # Telefone
+    sales_lead:
+      name: # Nome do lead de vendas
+      title: # Cargo
+      email: # Email
+      phone: # Telefone
+
+  engagement:
+    start_date: # Data de início do engagement
+    contract_type: # Ex: retainer, project, hourly
+    tier: # Ex: growth, enterprise, starter
+    monthly_hours: # Ex: 80
+    primary_services:
+      # - content_strategy
+      # - paid_media
+      # - marketing_automation
+      # - competitive_intelligence
+
+  goals:
+    short_term:
+      # - Meta curto prazo 1
+      # - Meta curto prazo 2
+    long_term:
+      # - Meta longo prazo 1
+      # - Meta longo prazo 2
+
+  target_audience:
+    primary:
+      persona: # Nome da persona
+      title: # Cargo/título
+      company_size: # Ex: 200-1000 employees
+      pain_points:
+        # - Dor 1
+        # - Dor 2
+    secondary:
+      persona: # Nome da persona secundária
+      title: # Cargo/título
+      concerns:
+        # - Preocupação 1
+        # - Preocupação 2
+
+  brand:
+    voice:
+      tone: # Ex: Professional, data-driven, confident but approachable
+      style: # Ex: Educational with subtle promotion
+    key_messages:
+      # - "Mensagem chave 1"
+      # - "Mensagem chave 2"
+    colors:
+      primary: # Ex: "#0066CC"
+      secondary: # Ex: "#6B7280"
+      accent: # Ex: "#10B981"
+    fonts:
+      digital: # Ex: Inter
+      print: # Ex: Georgia
+
+  technology_stack:
+    crm: # Ex: Salesforce
+    marketing_automation: # Ex: HubSpot
+    analytics:
+      # - Google Analytics 4
+      # - Mixpanel
+    advertising:
+      # - Google Ads
+      # - LinkedIn Ads
+      # - Meta Ads
+    content:
+      # - WordPress
+      # - Figma
+    communication:
+      # - Slack
+      # - Google Workspace
+    project_management: # Ex: Asana
+
+  campaigns:
+    active:
+      # - id: campaign_001
+      #   name: Nome da Campanha
+      #   type: product_launch
+      #   start_date: 2026-04-01
+      #   end_date: 2026-04-30
+      #   budget: 75000
+      #   status: planning
+    upcoming:
+      # - id: campaign_002
+      #   name: Próxima Campanha
+      #   type: content_marketing
+      #   start_date: 2026-05-01
+      #   end_date: 2026-05-31
+      #   budget: 45000
+      #   status: planned
+
+  metrics:
+    current:
+      monthly_website_visitors: # Ex: 45000
+      demo_request_rate: # Ex: 2.1
+      mql_to_sql_conversion: # Ex: 25
+      sales_cycle_days: # Ex: 68
+      customer_ltv: # Ex: 24000
+      cac: # Ex: 850
+    targets:
+      monthly_website_visitors: # Ex: 70000
+      demo_request_rate: # Ex: 3.5
+      mql_to_sql_conversion: # Ex: 35
+      sales_cycle_days: # Ex: 45
+      customer_ltv: # Ex: 30000
+      cac: # Ex: 600
+
+  workflows:
+    imported: []
+    produced: []
+
+  documents:
+    raw: []
+    pretty: []
+
+  prompts:
+    agents: []
+    tools: []
+    general_purpose: []
+
+  general_docs:
+    - name: Key Contacts
+      file: 04-general-docs/contacts.md
+    - name: Working Preferences
+      file: 04-general-docs/preferences.md
+
+  notes: []
+
+  tags:
+    # - b2b-saas
+    # - startup
+    # - growth-stage
+
+  metadata:
+    version: "1.0"
+    last_sync: 2026-03-12T12:00:00Z
+    managed_by: bf-os-client-management
+    example_client: false

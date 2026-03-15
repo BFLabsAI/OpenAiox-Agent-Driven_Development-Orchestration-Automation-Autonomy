@@ -1,0 +1,70 @@
+execution:
+  epic_id: EPIC-CGM-002
+  name: client-group-management-prod-integration
+  template: epic-orchestration
+  mode: sequential
+  owner: pm
+  phase: implementation
+  current_story: STORY-CGM-002.3
+
+  gates:
+    - id: gate_0
+      name: environment_readiness
+      required: true
+      checks:
+        - uazapi_staging_credentials_available
+        - staging_instance_created
+        - postgres_environment_available
+        - queue_infrastructure_available
+
+    - id: gate_story
+      name: story_acceptance
+      required: true
+      checks:
+        - acceptance_criteria_passed
+        - tests_green
+        - no_blocking_issues
+
+    - id: gate_prod
+      name: production_cutover_readiness
+      required: true
+      checks:
+        - staging_e2e_passed
+        - runbook_validated
+        - rollback_plan_validated
+
+  pipeline:
+    - id: story_002_1
+      story: STORY-CGM-002.1
+      status: done
+      objective: uazapi_client_auth
+    - id: story_002_2
+      story: STORY-CGM-002.2
+      status: done
+      objective: instance_lifecycle_readiness
+    - id: story_002_3
+      story: STORY-CGM-002.3
+      status: in_progress
+      objective: webhook_registration_and_verification
+    - id: story_002_4
+      story: STORY-CGM-002.4
+      status: draft
+      objective: outbound_dispatch_and_reconciliation
+    - id: story_002_5
+      story: STORY-CGM-002.5
+      status: draft
+      objective: postgres_migration_hardening
+    - id: story_002_6
+      story: STORY-CGM-002.6
+      status: draft
+      objective: durable_queue_and_dlq
+    - id: story_002_7
+      story: STORY-CGM-002.7
+      status: draft
+      objective: staging_contract_and_e2e_validation
+    - id: story_002_8
+      story: STORY-CGM-002.8
+      status: draft
+      objective: security_and_secrets_hardening
+
+  next_action: implement_story_002_3

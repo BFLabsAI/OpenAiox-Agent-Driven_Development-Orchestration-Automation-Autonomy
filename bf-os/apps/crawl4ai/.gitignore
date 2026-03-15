@@ -1,0 +1,4 @@
+.venv/
+.crawl4ai/
+.playwright/
+*.egg-info/

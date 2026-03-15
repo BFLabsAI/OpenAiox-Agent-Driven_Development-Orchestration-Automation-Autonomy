@@ -1,0 +1,35 @@
+ACME CORP - PRODUCT BRIEF
+Analytics Pro Module
+Draft: March 3, 2026
+
+---
+
+OVERVIEW
+
+We're building a new analytics module. It needs to show supply chain data in real-time. The sales team says customers keep asking for better dashboards.
+
+FEATURES NEEDED
+
+- Real-time dashboard
+- Export to Excel and PDF
+- Email alerts when things go wrong
+- Mobile app view
+- Integration with SAP and Oracle
+
+TIMELINE
+
+Beta: April 15
+Launch: May 1
+
+BUDGET
+
+$250k for development
+$100k for marketing launch
+
+---
+
+NOTES FROM MEETING WITH SARAH (PRODUCT)
+
+She mentioned we should also think about AI predictions. But maybe that's phase 2? Let's get the basics done first.
+
+Also, compliance team needs to review data retention policies before launch.

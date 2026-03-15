@@ -1,0 +1,76 @@
+name: dg-demand-generation-squad
+version: 1.0.0
+short-title: DG CMO Squad
+description: Demand Generation squad led by CMO DG with full-funnel marketing, RevOps, paid media, CRM, copy, UX, analytics, and dashboard operations.
+author: Bruno Falcao
+license: MIT
+slashPrefix: dg
+
+aiox:
+  minVersion: "2.1.0"
+  type: squad
+
+components:
+  tasks:
+    - dg-cmo-run-demand-generation-cycle.md
+    - dg-cmo-align-team-priorities.md
+    - revops-strategist-define-revenue-strategy.md
+    - revops-strategist-map-funnel-constraints.md
+    - paid-media-lead-execute-paid-acquisition.md
+    - paid-media-lead-optimize-channel-mix.md
+    - crm-lifecycle-lead-run-crm-lifecycle.md
+    - crm-lifecycle-lead-audit-crm-quality.md
+    - sales-qualification-lead-run-sales-qualification-handoff.md
+    - sales-qualification-lead-calibrate-lead-scoring.md
+    - founder-growth-lead-execute-founder-led-growth.md
+    - founder-growth-lead-design-founder-narrative.md
+    - copy-chief-produce-conversion-copy.md
+    - copy-chief-run-message-testing.md
+    - ux-conversion-lead-design-conversion-experience.md
+    - ux-conversion-lead-audit-conversion-friction.md
+    - marketing-ops-planner-orchestrate-campaign-plan.md
+    - marketing-ops-planner-resolve-delivery-blockers.md
+    - analytics-dashboard-lead-build-kpi-dashboard-system.md
+    - analytics-dashboard-lead-diagnose-funnel-performance.md
+  agents:
+    - dg-cmo.md
+    - revops-strategist.md
+    - paid-media-lead.md
+    - crm-lifecycle-lead.md
+    - sales-qualification-lead.md
+    - founder-growth-lead.md
+    - copy-chief.md
+    - ux-conversion-lead.md
+    - marketing-ops-planner.md
+    - analytics-dashboard-lead.md
+  workflows:
+    - weekly-demand-gen-operating-system.yaml
+  checklists:
+    - weekly-operating-checklist.md
+  templates:
+    - campaign-brief-template.md
+  tools:
+    - kpi-snapshot.js
+  scripts:
+    - run-weekly-cycle.sh
+
+config:
+  extends: extend
+  coding-standards: config/coding-standards.md
+  tech-stack: config/tech-stack.md
+  source-tree: config/source-tree.md
+
+dependencies:
+  node: []
+  python: []
+  squads: []
+
+tags:
+  - marketing
+  - demand-generation
+  - revops
+  - growth
+  - cmo
+  - crm
+  - paid-media
+  - analytics

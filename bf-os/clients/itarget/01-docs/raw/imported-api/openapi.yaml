@@ -1,0 +1,702 @@
+openapi: 3.0.3
+info:
+  title: iTarget Middleware API
+  description: |
+    API middleware for iTarget event management platform.
+    Handles event subscriptions, user management, and payment processing.
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: api-support@itarget.com.br
+  license:
+    name: MIT
+
+servers:
+  - url: https://demo.api.teste.itarget.com.br
+    description: Demo API (Direct iTarget)
+  - url: https://sbot.api.itarget.com.br
+    description: Production API (Direct iTarget)
+  - url: https://iixeygzkgfwetchjvpfo.supabase.co/functions/v1
+    description: Supabase Edge Functions (Middleware)
+
+tags:
+  - name: Authentication
+    description: User authentication and profile management
+  - name: Events
+    description: Event catalog and details
+  - name: Subscriptions
+    description: Subscription management
+  - name: Payments
+    description: Payment methods and processing
+
+paths:
+  /api/auth/persons/automation:
+    post:
+      tags:
+        - Authentication
+      summary: Authenticate user
+      description: |
+        Authenticates a user by phone number or CPF document.
+        Returns user profile with access token.
+      operationId: authenticate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/AuthByPhoneRequest'
+                - $ref: '#/components/schemas/AuthByDocumentRequest'
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/auth/persons/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get user profile
+      description: Retrieves the authenticated user's profile information
+      operationId: getProfile
+      security:
+        - bearerAuth: []
+        - tokenHeader: []
+      responses:
+        '200':
+          description: User profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/store/offers/automation:
+    get:
+      tags:
+        - Events
+      summary: List available events
+      description: |
+        Returns all available events from the catalog including
+        anuidades, cursos, and eventos.
+      operationId: listEvents
+      security:
+        - bearerAuth: []
+        - tokenHeader: []
+      responses:
+        '200':
+          description: List of events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventsResponse'
+
+  /api/subscription/persons/my-subscription:
+    get:
+      tags:
+        - Subscriptions
+      summary: Get user subscriptions
+      description: |
+        Retrieves all subscriptions for the authenticated user,
+        grouped by category (anuidades, eventos, cursos).
+      operationId: getSubscriptions
+      security:
+        - bearerAuth: []
+        - tokenHeader: []
+      responses:
+        '200':
+          description: User subscriptions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionsResponse'
+
+  /api/subscription/persons/subscribe:
+    post:
+      tags:
+        - Subscriptions
+      summary: Subscribe to event
+      description: |
+        Creates a new subscription for an event.
+        Optionally includes unpaid annuities for member discount.
+      operationId: subscribe
+      security:
+        - bearerAuth: []
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscribeRequest'
+      responses:
+        '200':
+          description: Subscription created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscribeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/subscription/payments/methods:
+    get:
+      tags:
+        - Payments
+      summary: Get payment methods
+      description: Retrieves available payment methods for a specific subscription
+      operationId: getPaymentMethods
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: costCenterId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: accountReceiveIds[]
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+      responses:
+        '200':
+          description: Payment methods
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethodsResponse'
+
+  /api/subscription/persons/unsubscribe:
+    post:
+      tags:
+        - Subscriptions
+      summary: Cancel subscription
+      description: Cancels an active subscription (Direct iTarget API)
+      operationId: unsubscribe
+      security:
+        - bearerAuth: []
+        - tokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnsubscribeRequest'
+      responses:
+        '200':
+          description: Subscription cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsubscribeResponse'
+
+  /itarget-cancel-subscription:
+    post:
+      tags:
+        - Subscriptions
+      summary: Cancel subscription (Edge Function)
+      description: |
+        Cancels an active subscription via Supabase Edge Function.
+        This endpoint automatically fetches the user's access token and person_id.
+        The personId/person_id parameter is optional - if not provided, it will be
+        fetched from the subscription record in the database.
+      operationId: unsubscribeEdgeFunction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnsubscribeEdgeFunctionRequest'
+      responses:
+        '200':
+          description: Subscription cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsubscribeEdgeFunctionResponse'
+        '400':
+          description: Bad request - missing subscription_id or person_id not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User or subscription not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token from authentication endpoint
+    tokenHeader:
+      type: apiKey
+      in: header
+      name: token
+      description: Required token header (base64 encoded value like "MTU=")
+
+  schemas:
+    AuthByPhoneRequest:
+      type: object
+      required:
+        - phone
+      properties:
+        phone:
+          type: string
+          description: User phone number (format: 5511999999999)
+          example: "5511999999999"
+
+    AuthByDocumentRequest:
+      type: object
+      required:
+        - document
+      properties:
+        document:
+          type: string
+          description: User CPF document
+          example: "12345678900"
+
+    AuthResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/UserProfile'
+
+    UserProfile:
+      type: object
+      properties:
+        personId:
+          type: integer
+          example: 15142
+        name:
+          type: string
+          example: "TERESA PONTE"
+        email:
+          type: string
+          format: email
+          example: "teresa@example.com"
+        phone:
+          type: string
+          example: "5511999999999"
+        cpf:
+          type: string
+          example: "12345678900"
+        financialStatus:
+          type: string
+          enum: [D, Q]
+          description: D=In Debt, Q=Paid Up
+          example: "D"
+        professionalCategory:
+          type: string
+          example: "ACADÊMICO"
+        accessToken:
+          type: string
+          example: "eyJ0eXAiOiJKV1QiLCJhbGci..."
+        tokenExpiresAt:
+          type: string
+          format: date-time
+          example: "2025-02-01T00:00:00Z"
+        persona:
+          type: object
+          properties:
+            personaId:
+              type: integer
+            description:
+              type: string
+
+    Event:
+      type: object
+      properties:
+        activityScheduleId:
+          type: integer
+          example: 525
+        title:
+          type: string
+          example: "TRANSMITINDO SEU EVENTO EM UMA PLATAFORMA VIRTUAL"
+        description:
+          type: string
+          example: "Híbrido: compartilhe o seu evento presencial em tempo real"
+        category:
+          type: string
+          enum: [ANUIDADE, CURSOS AO VIVO, CURSOS ON DEMAND, PRESENCIAL, OUTROS]
+          example: "CURSOS ON DEMAND"
+        amount:
+          type: number
+          format: decimal
+          description: Regular price
+          example: 500
+        associatedAmount:
+          type: number
+          format: decimal
+          description: Member price
+          example: 300
+        vacancies:
+          type: integer
+          example: 9996
+        startDate:
+          type: string
+          format: date
+          example: "2021-05-05"
+        endDate:
+          type: string
+          format: date
+          example: "2025-12-31"
+        costCenterId:
+          type: integer
+          example: 10
+        costCenterDescription:
+          type: string
+          example: "PLATAFORMA DE CURSOS / EAD"
+        paymentPlanId:
+          type: integer
+          nullable: true
+        memberStatus:
+          type: string
+          enum: [Quite, "Não quite"]
+          example: "Não quite"
+        installment:
+          type: integer
+          example: 1
+
+    EventsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 31685
+        personId:
+          type: integer
+          example: 15142
+        activityScheduleId:
+          type: integer
+          example: 526
+        subscriptionType:
+          type: string
+          enum: [ANUIDADE, EVENTO]
+          example: "EVENTO"
+        status:
+          type: integer
+          enum: [1, 2, 3]
+          description: "1=Pending, 2=Subscribed, 3=Cancelled"
+          example: 1
+        title:
+          type: string
+          example: "DOMINANDO A GESTÃO DE CURSOS E PROVAS DE TÍTULO COM ICASE"
+        amount:
+          type: number
+          format: decimal
+          example: 200
+        accountReceiveId:
+          type: integer
+          example: 37954
+        accountReceiveStatus:
+          type: integer
+          enum: [1, 2, 3]
+          description: "1=Open, 2=Paid, 3=Quit"
+          example: 1
+        accountReceiveStatusDescription:
+          type: string
+          example: "Em aberto"
+        dueDate:
+          type: string
+          format: date
+          example: "2025-12-31"
+        cartUrl:
+          type: string
+          format: uri
+          example: "https://demo.hub.itarget.com.br/offer/login?hash=..."
+        linkReceipt:
+          type: string
+          format: uri
+          nullable: true
+        isCancelable:
+          type: boolean
+          example: true
+        isOverdue:
+          type: string
+          enum: [S, N]
+          example: "S"
+        statusSubscriptionDescription:
+          type: string
+          example: "Pendente de Pagamento"
+
+    SubscriptionsResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            tabs:
+              type: object
+              properties:
+                descriptions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      description:
+                        type: string
+                      key:
+                        type: string
+                data:
+                  type: object
+                  additionalProperties:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Subscription'
+
+    SubscribeRequest:
+      type: object
+      required:
+        - paymentPlanId
+        - originInscription
+      properties:
+        paymentPlanId:
+          type: array
+          items:
+            type: integer
+          description: Payment plan IDs to subscribe
+          example: [1245]
+        registrationAnnuityId:
+          type: array
+          items:
+            type: integer
+          description: Annuity IDs to include (for member discount)
+          example: []
+        originInscription:
+          type: integer
+          description: Origin code (usually 5)
+          example: 5
+
+    SubscribeResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 31685
+              personId:
+                type: integer
+                example: 15142
+              paymentPlanId:
+                type: integer
+                example: 1337
+              status:
+                type: integer
+                example: 1
+              cartUrl:
+                type: string
+                format: uri
+                example: "https://demo.hub.itarget.com.br/offer/login?hash=..."
+              accountReceive:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    accountReceiveIdInBase64:
+                      type: string
+                    dueDate:
+                      type: string
+                    amount:
+                      type: number
+                    status:
+                      type: integer
+
+    PaymentMethod:
+      type: object
+      properties:
+        gatewayId:
+          type: integer
+          example: 14
+        type:
+          type: string
+          enum: [bankPayment, pix, card]
+          example: "bankPayment"
+        description:
+          type: string
+          example: "Boleto"
+        flags:
+          type: array
+          items:
+            type: string
+          nullable: true
+
+    PaymentMethodsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentMethod'
+
+    UnsubscribeRequest:
+      type: object
+      required:
+        - subscriptionIds
+        - annuityCancellation
+      properties:
+        subscriptionIds:
+          type: array
+          items:
+            type: integer
+          description: Subscription IDs to cancel
+          example: [31688]
+        annuityCancellation:
+          type: integer
+          enum: [1, 2]
+          description: "1=full cancellation, 2=partial cancellation"
+          example: 2
+
+    UnsubscribeResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: integer
+          description: Cancelled subscription IDs
+          example: [31688]
+
+    UnsubscribeEdgeFunctionRequest:
+      type: object
+      required:
+        - subscriptionId
+      properties:
+        subscriptionId:
+          type: integer
+          description: Subscription ID to cancel (camelCase)
+          example: 31642
+        subscription_id:
+          type: integer
+          description: Subscription ID to cancel (underscore - alternative naming)
+          example: 31642
+        personId:
+          type: integer
+          description: Person ID (optional - will be fetched from subscription if not provided)
+          example: 15142
+        person_id:
+          type: integer
+          description: Person ID (optional - will be fetched from subscription if not provided)
+          example: 15142
+        annuityCancellation:
+          type: integer
+          enum: [1, 2]
+          description: "1=full cancellation, 2=partial cancellation (default: 2)"
+          example: 2
+        annuity_cancellation:
+          type: integer
+          enum: [1, 2]
+          description: "1=full cancellation, 2=partial cancellation (default: 2)"
+          example: 2
+
+    UnsubscribeEdgeFunctionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Subscription cancelled successfully"
+        data:
+          type: array
+          items:
+            type: integer
+          description: Cancelled subscription IDs
+          example: [31642]
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Validation Error"
+        message:
+          type: string
+          example: "paymentPlanId is required"
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Unauthorized"
+              message:
+                type: string
+                example: "Invalid or expired token"
+
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Conflict"
+              message:
+                type: string
+                example: "User already subscribed to this event"

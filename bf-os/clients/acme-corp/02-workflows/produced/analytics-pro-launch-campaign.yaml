@@ -1,0 +1,118 @@
+workflow:
+  name: Analytics Pro Product Launch Campaign
+  version: 1.0.0
+  client: acme-corp
+  created: 2026-03-12
+  owner: marketing-team
+
+phases:
+  - name: Pre-Launch (Weeks -4 to -1)
+    tasks:
+      - id: T1
+        name: Beta customer testimonials
+        assignee: customer-success
+        due: -28d
+        deliverable: 5 video testimonials
+
+      - id: T2
+        name: Landing page creation
+        assignee: web-team
+        due: -21d
+        deliverable: /analytics-pro landing page
+
+      - id: T3
+        name: Email sequence setup
+        assignee: marketing-ops
+        due: -14d
+        deliverable: 5-email nurture sequence
+
+      - id: T4
+        name: PR brief distribution
+        assignee: pr-agency
+        due: -7d
+        deliverable: Press release to 50 outlets
+
+  - name: Launch Week (Week 0)
+    tasks:
+      - id: T5
+        name: Launch announcement email
+        assignee: marketing-ops
+        due: launch-day
+        deliverable: Email to full database
+
+      - id: T6
+        name: LinkedIn campaign activation
+        assignee: paid-media
+        due: launch-day
+        deliverable: Sponsored content + InMail
+
+      - id: T7
+        name: Product demo webinar
+        assignee: sales-team
+        due: +3d
+        deliverable: Live demo registration page
+
+      - id: T8
+        name: CEO announcement post
+        assignee: social-media
+        due: launch-day
+        deliverable: LinkedIn + Twitter posts
+
+  - name: Post-Launch (Weeks 1-4)
+    tasks:
+      - id: T9
+        name: Retargeting campaign
+        assignee: paid-media
+        due: +7d
+        deliverable: Display + social retargeting
+
+      - id: T10
+        name: Case study development
+        assignee: content-team
+        due: +21d
+        deliverable: 3 beta customer case studies
+
+      - id: T11
+        name: Webinar follow-up
+        assignee: sales-team
+        due: +14d
+        deliverable: Recording + follow-up sequence
+
+      - id: T12
+        name: Performance review
+        assignee: marketing-team
+        due: +28d
+        deliverable: Campaign performance report
+
+triggers:
+  - name: Launch Date
+    type: date
+    value: "2026-05-01"
+
+  - name: Beta Complete
+    type: milestone
+    value: "beta-program-closed"
+
+kpis:
+  - metric: Landing page visits
+    target: 10,000
+    timeframe: 30 days post-launch
+
+  - metric: Demo requests
+    target: 200
+    timeframe: 30 days post-launch
+
+  - metric: Trial signups
+    target: 50
+    timeframe: 30 days post-launch
+
+  - metric: Paid conversions
+    target: 15
+    timeframe: 60 days post-launch
+
+dependencies:
+  - workflow: product-development
+    phase: Beta Release
+
+  - workflow: compliance-review
+    phase: Security Sign-off

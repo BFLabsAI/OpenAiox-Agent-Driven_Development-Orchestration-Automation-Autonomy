@@ -1,0 +1,126 @@
+execution:
+  epic_id: EPIC-CGM-001
+  name: client-group-management
+  mode: sequential
+  owner: pm
+  phase: completed
+  current_story: none
+  completed_on: 2026-02-22
+  states:
+    - draft
+    - in_progress
+    - review
+    - done
+  gates:
+    - id: gate_0
+      name: environment_readiness
+      required: true
+      checks:
+        - whatsapp_gateway_ready
+        - discord_integration_ready
+        - secrets_provisioned
+        - db_migration_plan_approved
+    - id: gate_story
+      name: story_acceptance
+      required: true
+      checks:
+        - acceptance_criteria_passed
+        - tests_green
+        - no_blocking_issues
+    - id: gate_ops
+      name: operational_readiness
+      required: true
+      checks:
+        - retries_and_dlq_validated
+        - alerts_configured
+        - runbook_available
+
+  pipeline:
+    - id: story_001_1
+      story: STORY-CGM-001.1
+      status: done
+      objective: inbound_triage_and_task_creation
+      dependencies:
+        - gate_0
+      outputs:
+        - webhook_ingest_endpoint
+        - triage_schema
+        - task_creation_flow
+        - idempotency_tests
+
+    - id: story_001_2
+      story: STORY-CGM-001.2
+      status: done
+      objective: discord_delegation_and_status_sync
+      dependencies:
+        - story_001_1
+        - gate_story
+      outputs:
+        - discord_dispatch_adapter
+        - response_parser
+        - status_sync
+
+    - id: story_001_3
+      story: STORY-CGM-001.3
+      status: done
+      objective: sla_followup_and_escalation
+      dependencies:
+        - story_001_2
+        - gate_story
+      outputs:
+        - scheduler_jobs
+        - escalation_policies
+
+    - id: story_001_4
+      story: STORY-CGM-001.4
+      status: done
+      objective: closure_confirmation_loop
+      dependencies:
+        - story_001_3
+        - gate_story
+      outputs:
+        - confirmation_flow
+        - reopen_transition
+
+    - id: story_001_5
+      story: STORY-CGM-001.5
+      status: done
+      objective: reporting_layer
+      dependencies:
+        - story_001_4
+        - gate_story
+      outputs:
+        - internal_reports
+        - client_weekly_summary
+
+    - id: story_001_6
+      story: STORY-CGM-001.6
+      status: done
+      objective: hardening_and_observability
+      dependencies:
+        - story_001_5
+        - gate_story
+      outputs:
+        - e2e_resilience
+        - dlq_and_replay
+        - security_controls
+        - ops_dashboard
+
+  rollback:
+    strategy: story_level
+    rule: if_gate_fails_revert_to_previous_done_state
+
+  reporting:
+    frequency: daily
+    fields:
+      - current_story
+      - status
+      - blockers
+      - gate_results
+      - next_action
+  final_status:
+    gate_0: pass
+    gate_story: pass
+    gate_ops: pass
+    release_readiness: application_layer_only
+  next_action: start_EPIC-CGM-002_then_EPIC-CGM-003_for_full_production_readiness

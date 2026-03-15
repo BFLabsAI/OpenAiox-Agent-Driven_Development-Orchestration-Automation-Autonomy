@@ -1,0 +1,124 @@
+:root {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  color: #1c2630;
+  background: radial-gradient(circle at top left, #f0f7ff 0%, #f8fafc 40%, #eef2f7 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.header h1 {
+  margin-bottom: 0.3rem;
+}
+
+.header p {
+  margin-top: 0;
+  color: #4a5968;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.grid-wide {
+  margin-bottom: 1rem;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #d8e2ec;
+  border-radius: 14px;
+  padding: 1rem;
+  box-shadow: 0 10px 22px rgba(20, 35, 60, 0.06);
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.card p {
+  margin: 0 0 0.8rem;
+  color: #5a6877;
+  font-size: 0.92rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.86rem;
+  color: #435466;
+}
+
+input,
+textarea,
+select,
+button {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #c9d6e2;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.75rem;
+  font: inherit;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: linear-gradient(135deg, #0f6fcc 0%, #3289dc 100%);
+  color: #fff;
+  font-weight: 600;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+small {
+  color: #6a7886;
+}
+
+.result-card {
+  grid-column: span 2;
+}
+
+pre {
+  margin: 0;
+  background: #0f1c2a;
+  color: #d6e6f7;
+  border-radius: 10px;
+  padding: 0.8rem;
+  overflow-x: auto;
+  min-height: 240px;
+}
+
+.error {
+  color: #c1163a;
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .result-card {
+    grid-column: span 1;
+  }
+}

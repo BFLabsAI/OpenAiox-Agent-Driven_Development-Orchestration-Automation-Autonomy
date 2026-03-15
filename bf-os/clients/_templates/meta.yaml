@@ -1,0 +1,74 @@
+# Client Template Metadata
+# This file defines the structure and configuration for client template files.
+
+# Template Information
+template:
+  name: "[client-name]"
+  active: true
+  created_at: "YYYY-MM-DD"
+
+  # Client Classification
+  industry: "[industry-sector]"
+  sub_industry: "[specific-niche]"
+
+  # Primary Contact
+  primary_contact:
+    name: "[Contact Name]"
+    email: "[contact@client.com]"
+    role: "[Role/Title]"
+    phone: "[+1-XXX-XXX-XXXX]"
+
+  # Additional Contacts
+  contacts:
+    - name: "[Secondary Contact]"
+      email: "[secondary@client.com]"
+      role: "[Role]"
+      type: "technical"  # options: technical, business, billing, emergency
+
+    - name: "[Tertiary Contact]"
+      email: "[tertiary@client.com]"
+      role: "[Role]"
+      type: "business"
+
+  # Engagement Details
+  engagement:
+    type: "[retainer|project|consulting]"
+    start_date: "YYYY-MM-DD"
+    contract_end: "YYYY-MM-DD"
+    renewal_terms: "[monthly|quarterly|annual]"
+
+  # Service Level
+  service_level:
+    tier: "[standard|premium|enterprise]"
+    response_time: "[4h|24h|48h]"
+    support_hours: "[business|extended|24x7]"
+
+  # Technical Context
+  technical:
+    primary_stack: "[tech-stack]"
+    hosting: "[cloud-provider|on-premise|hybrid]"
+    integrations:
+      - "[integration-1]"
+      - "[integration-2]"
+
+  # Compliance & Security
+  compliance:
+    requirements:
+      - "[GDPR|HIPAA|SOX|PCI-DSS]"
+    data_classification: "[public|internal|confidential|restricted]"
+    security_clearance: "[none|basic|enhanced]"
+
+  # Project Configuration
+  projects:
+    - id: "[project-id]"
+      name: "[Project Name]"
+      status: "[active|paused|completed]"
+      lead: "[Project Lead Name]"
+
+  # Notes
+  notes: |
+    [Any additional context or notes about this client engagement]
+    [Can be multi-line]
+
+  # Template Version
+  template_version: "1.0.0"

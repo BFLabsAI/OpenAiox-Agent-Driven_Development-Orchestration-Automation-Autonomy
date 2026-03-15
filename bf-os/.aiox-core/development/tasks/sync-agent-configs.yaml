@@ -1,0 +1,187 @@
+---
+# Sync Agent Configurations Task Definition
+# Story: SYNC-1 - Bidirectional Agent/Skill Sync
+# Version: 1.0.0
+
+name: sync-agent-configs
+id: sync-agent-configs
+version: "1.0"
+description: |
+  Synchronize agent, skill, MCP, team, and squad configurations
+  between Claude Code and Codex environments.
+
+category: devops
+owner: devops
+
+# CLI integration
+command: "*sync-agent-configs"
+aliases:
+  - "*sync-agents"
+  - "*sync-configs"
+
+# AIOX Model Router Configuration
+autoClaude:
+  version: "3.0"
+  complexity: "simple"
+
+# Task parameters
+parameters:
+  - name: scope
+    type: string
+    default: "all"
+    description: "What to sync: all, agents, rules, skills, status"
+    options:
+      - all
+      - agents
+      - rules
+      - skills
+      - status
+
+  - name: force
+    type: boolean
+    default: false
+    description: "Force sync even if there are conflicts"
+
+  - name: dry_run
+    type: boolean
+    default: false
+    description: "Show what would be synced without making changes"
+
+# Execution steps
+steps:
+  - id: detect-env
+    name: "Detect Environment"
+    action: script
+    script: |
+      const { AgentConfigSync } = require('../../core/orchestration/agent-config-sync');
+      const sync = new AgentConfigSync();
+
+      console.log(`🔄 Sync Configuration`);
+      console.log(`   From: ${sync.currentEnv}`);
+      console.log(`   To:   ${sync.targetEnv}\n`);
+
+      return { currentEnv: sync.currentEnv, targetEnv: sync.targetEnv };
+
+  - id: sync-operation
+    name: "Execute Sync"
+    action: script
+    script: |
+      const { AgentConfigSync } = require('../../core/orchestration/agent-config-sync');
+      const sync = new AgentConfigSync({
+        syncEnabled: !{{dry_run}},
+      });
+
+      const scope = '{{scope}}';
+      const options = { force: {{force}} };
+      let result;
+
+      switch (scope) {
+        case 'status':
+          result = await sync.getSyncStatus();
+          console.log('\n📊 Sync Status:');
+          console.log(`   Total: ${result.total}`);
+          console.log(`   Synced: ${result.synced}`);
+          console.log(`   Pending: ${result.pending}`);
+          console.log(`   Conflicts: ${result.conflict}`);
+          break;
+
+        case 'agents':
+          result = await sync.syncAllAgents(options);
+          console.log('\n📦 Agent Sync Results:');
+          console.log(`   Total: ${result.summary.total}`);
+          console.log(`   Synced: ${result.summary.synced}`);
+          console.log(`   Skipped: ${result.summary.skipped}`);
+          break;
+
+        case 'rules':
+          result = await sync.syncAllRules(options);
+          console.log('\n📋 Rules Sync Results:');
+          console.log(`   Total: ${result.summary?.total || 0}`);
+          console.log(`   Synced: ${result.summary?.synced || 0}`);
+          break;
+
+        case 'all':
+        default:
+          const agentsResult = await sync.syncAllAgents(options);
+          const rulesResult = await sync.syncAllRules(options);
+          console.log('\n📦 Full Sync Results:');
+          console.log(`   Agents: ${agentsResult.summary.synced} synced`);
+          console.log(`   Rules: ${rulesResult.summary?.synced || 0} synced`);
+          result = { agents: agentsResult, rules: rulesResult };
+          break;
+      }
+
+      return result;
+
+  - id: summary
+    name: "Display Summary"
+    action: log
+    params:
+      message: |
+
+        Sync Complete:
+        - Environment: {{detect-env.currentEnv}} → {{detect-env.targetEnv}}
+        - Scope: {{scope}}
+        - Status: Success
+
+# Output schema
+output:
+  type: object
+  properties:
+    currentEnv:
+      type: string
+      description: "Current environment (claude or codex)"
+    targetEnv:
+      type: string
+      description: "Target environment for sync"
+    summary:
+      type: object
+      description: "Sync operation summary"
+
+# Examples
+examples:
+  - name: "Sync all configurations"
+    command: "*sync-agent-configs"
+    description: "Sync all agents and rules to counterpart environment"
+
+  - name: "Sync only agents"
+    command: "*sync-agent-configs --scope=agents"
+    description: "Sync only agent files"
+
+  - name: "Check status"
+    command: "*sync-agent-configs --scope=status"
+    description: "Show current sync status"
+
+  - name: "Force sync"
+    command: "*sync-agent-configs --scope=all --force"
+    description: "Force sync even with conflicts"
+
+  - name: "Dry run"
+    command: "*sync-agent-configs --scope=all --dry_run"
+    description: "Preview changes without applying"
+
+# Help text
+help: |
+  ## Sync Agent Configurations
+
+  Synchronizes AIOX configurations between Claude Code and Codex.
+
+  ### What Gets Synced
+
+  - **Agents**: `.claude/commands/AIOX/agents/` ↔ `.codex/agents/`
+  - **Rules**: `.claude/rules/` → `.codex/instructions/`
+  - **Skills**: Shared via `.agents/skills/` (symlinks)
+
+  ### Usage
+
+  ```bash
+  *sync-agent-configs              # Sync all
+  *sync-agent-configs --scope=agents    # Sync only agents
+  *sync-agent-configs --scope=status    # Check status
+  *sync-agent-configs --force           # Force overwrite
+  ```
+
+  ### Conflict Resolution
+
+  By default, uses timestamp strategy (newest wins). Use `--force` to
+  always use current environment's version.

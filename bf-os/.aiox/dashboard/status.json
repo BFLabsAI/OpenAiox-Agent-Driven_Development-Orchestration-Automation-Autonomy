@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-03-12T00:00:00.000Z",
+  "project": {
+    "name": "BF-OS",
+    "path": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS"
+  },
+  "activeAgent": null,
+  "session": null,
+  "stories": {
+    "inProgress": [],
+    "completed": []
+  },
+  "rateLimit": null
+}

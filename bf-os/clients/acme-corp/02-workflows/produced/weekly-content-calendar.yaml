@@ -1,0 +1,123 @@
+workflow:
+  name: Weekly Content Calendar
+  version: 1.0.0
+  client: acme-corp
+  type: recurring
+  frequency: weekly
+  owner: content-team
+
+template:
+  monday:
+    - channel: linkedin
+      type: thought-leadership
+      topic: "Supply chain trends"
+      owner: content-team
+      time: "9:00 AM CT"
+
+    - channel: email
+      type: newsletter
+      topic: "Weekly industry roundup"
+      owner: email-team
+      time: "10:00 AM CT"
+
+  tuesday:
+    - channel: blog
+      type: educational
+      topic: "[Rotating: Tips, How-tos, Case studies]"
+      owner: content-team
+      time: "8:00 AM CT"
+
+    - channel: linkedin
+      type: engagement
+      topic: "Poll or question"
+      owner: social-team
+      time: "2:00 PM CT"
+
+  wednesday:
+    - channel: linkedin
+      type: company-update
+      topic: "Product feature highlight"
+      owner: product-marketing
+      time: "11:00 AM CT"
+
+    - channel: twitter
+      type: thread
+      topic: "Quick tips series"
+      owner: social-team
+      time: "3:00 PM CT"
+
+  thursday:
+    - channel: blog
+      type: deep-dive
+      topic: "[Rotating: Industry analysis, Customer story]"
+      owner: content-team
+      time: "8:00 AM CT"
+
+    - channel: linkedin
+      type: video
+      topic: "60-second tip video"
+      owner: video-team
+      time: "1:00 PM CT"
+
+  friday:
+    - channel: email
+      type: nurture
+      topic: "Product education series"
+      owner: email-team
+      time: "10:00 AM CT"
+
+    - channel: linkedin
+      type: culture
+      topic: "Team spotlight or behind-the-scenes"
+      owner: social-team
+      time: "4:00 PM CT"
+
+content-pillars:
+  - name: Supply Chain Visibility
+    percentage: 30%
+    topics:
+      - Real-time tracking
+      - Dashboard best practices
+      - Data integration
+
+  - name: Operational Efficiency
+    percentage: 25%
+    topics:
+      - Process automation
+      - Cost reduction
+      - Time savings
+
+  - name: Customer Stories
+    percentage: 20%
+    topics:
+      - Case studies
+      - Testimonials
+      - Success metrics
+
+  - name: Industry Insights
+    percentage: 15%
+    topics:
+      - Market trends
+      - Regulatory updates
+      - Technology advances
+
+  - name: Company Culture
+    percentage: 10%
+    topics:
+      - Team highlights
+      - Events
+      - Behind-the-scenes
+
+approval-workflow:
+  - step: content-creation
+    owner: content-team
+
+  - step: brand-review
+    owner: brand-manager
+
+  - step: legal-review
+    owner: legal-team
+    condition: "if mentions competitors or claims"
+
+  - step: final-approval
+    owner: marketing-director

@@ -1,0 +1,34 @@
+Customer Interview - March 10, 2026
+Client: TechFlow Industries
+Contact: Jennifer Walsh, Operations Director
+
+---
+
+MAIN PAIN POINTS
+
+1. "I spend 3 hours every Monday just compiling reports from 4 different systems"
+2. "We had a stockout last month that cost us $50k because we didn't see the warning signs"
+3. "My CEO wants supply chain visibility but I can't give him real-time answers"
+
+WHAT THEY LIKE ABOUT CURRENT SOLUTION
+
+- Easy to train new team members
+- Customer support is responsive
+- API works well with their WMS
+
+WISH LIST
+
+- Predictive alerts (not just reactive)
+- Better mobile experience
+- Industry benchmarks to compare against
+- Custom report builder
+
+QUOTE TO USE
+
+"If I could have one superpower, it would be knowing what's going to break before it breaks. Right now I feel like I'm always putting out fires."
+
+FOLLOW UP
+
+- Send case study from similar client
+- Invite to beta program for Analytics Pro
+- Schedule demo of new features

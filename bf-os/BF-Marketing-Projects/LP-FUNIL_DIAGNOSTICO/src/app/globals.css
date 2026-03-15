@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================
+   DEEP NAVY & CYAN — DESIGN SYSTEM
+   ========================================
+   Background:       #0A1A3F (Deep Midnight Navy)
+   Glass Tint:       #1D2A68 (Dark Royal Blue)
+   Accent/Glow:      #53B3FF (Cyan Sky)
+   Action/CTA:       #197BEE (Electric Blue)
+   Headings:         #F1F8FF (Crisp White)
+   Body:             #A1D8FF (Pale Blue)
+   ======================================== */
+
+:root {
+  --bg-navy: #0A1A3F;
+  --glass-navy: rgba(29, 42, 104, 0.3);
+  --cyan-glow: #53B3FF;
+  --electric-blue: #197BEE;
+  --font-display: var(--font-brolian), 'Inter', -apple-system, sans-serif;
+  --font-body: var(--font-inter), 'Inter', -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-navy);
+  color: #A1D8FF;
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--electric-blue);
+  color: #fff;
+}
+
+/* ═══ Glassmorphism Utility ═══ */
+.glass-panel {
+  background: var(--glass-navy);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(83, 179, 255, 0.1);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+h1, h2, h3, .brand-font {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.glass-panel:hover {
+  border-color: rgba(83, 179, 255, 0.3);
+  box-shadow: 0 0 20px rgba(25, 123, 238, 0.15);
+}
+
+/* ═══ Neon Text ═══ */
+.text-glow {
+  text-shadow: 0 0 10px rgba(83, 179, 255, 0.5);
+}
+
+/* ═══ Animations ═══ */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-cyan {
+
+  0%,
+  100% {
+    box-shadow: 0 0 5px var(--cyan-glow);
+    opacity: 1;
+  }
+
+  50% {
+    box-shadow: 0 0 20px var(--cyan-glow);
+    opacity: 0.7;
+  }
+}
+
+@keyframes beam-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-cyan 3s infinite;
+}
+
+/* ═══ Scrollbar ═══ */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050E24;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1D2A68;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #197BEE;
+}

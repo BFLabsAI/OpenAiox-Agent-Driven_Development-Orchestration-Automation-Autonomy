@@ -1,0 +1,247 @@
+workflow:
+  name: Content Production Pipeline
+  version: "2.1"
+  created_date: 2026-03-12
+  author: BF-OS Content Team
+
+  description: |
+    End-to-end content production workflow for Acme Corp marketing team.
+    Manages the entire lifecycle from ideation to publication and promotion.
+    Integrated with approval gates and stakeholder notifications.
+
+  phases:
+    - id: ideation
+      name: 1. Content Ideation
+      description: Generate and evaluate content ideas
+
+      steps:
+        - id: submit_idea
+          name: Submit Content Idea
+          type: form
+          assignee: content_creator
+          form_fields:
+            - title
+            - content_type
+            - target_audience
+            - proposed_angle
+            - estimated_effort
+            - strategic_alignment
+
+        - id: idea_review
+          name: Idea Review
+          type: approval
+          assignee: content_manager
+          criteria:
+            - aligns with Q2 priorities
+            - audience fit
+            - resource availability
+          outcomes:
+            - approved: move_to_planning
+            - needs_revision: return_to_ideation
+            - rejected: archive
+
+    - id: planning
+      name: 2. Content Planning
+      description: Detailed planning and resource allocation
+
+      steps:
+        - id: create_brief
+          name: Create Content Brief
+          type: task
+          assignee: content_creator
+          deliverable: content_brief_document
+          template: content_brief_template
+
+        - id: assign_resources
+          name: Assign Resources
+          type: task
+          assignee: content_manager
+          actions:
+            - assign_writer
+            - assign_designer
+            - set_deadlines
+            - schedule_review
+
+        - id: brief_approval
+          name: Brief Approval
+          type: approval
+          assignee: cmo
+          gate: strategic_alignment
+
+    - id: production
+      name: 3. Content Production
+      description: Create and refine content assets
+
+      steps:
+        - id: draft_content
+          name: Draft Content
+          type: task
+          assignee: assigned_writer
+          tools:
+            - google_docs
+            - grammarly
+            - hemingway_editor
+          checkpoints:
+            - outline_complete
+            - first_draft
+            - revision_complete
+
+        - id: create_visuals
+          name: Create Visual Assets
+          type: task
+          assignee: assigned_designer
+          parallel: true
+          deliverables:
+            - hero_image
+            - social_graphics
+            - infographic (if applicable)
+
+        - id: internal_review
+          name: Internal Review
+          type: review
+          assignee: content_manager
+          checklist:
+            - brand_voice_check
+            - fact_check
+            - seo_optimization
+            - visual_consistency
+
+        - id: stakeholder_review
+          name: Stakeholder Review
+          type: review
+          assignee: subject_matter_expert
+          focus: technical_accuracy
+
+    - id: refinement
+      name: 4. Content Refinement
+      description: Final edits and quality assurance
+
+      steps:
+        - id: implement_feedback
+          name: Implement Feedback
+          type: task
+          assignee: assigned_writer
+
+        - id: final_edit
+          name: Final Edit & Proofread
+          type: task
+          assignee: content_editor
+          tools:
+            - grammarly_premium
+            - plagiarism_checker
+
+        - id: seo_final_check
+          name: SEO Final Check
+          type: automated
+          tool: surfer_seo
+          checks:
+            - keyword_density
+            - readability_score
+            - meta_description
+            - internal_links
+
+    - id: publication
+      name: 5. Publication
+      description: Publish and distribute content
+
+      steps:
+        - id: prepare_assets
+          name: Prepare Publication Assets
+          type: task
+          assignee: content_manager
+          actions:
+            - format_for_cms
+            - compress_images
+            - create_tracking_links
+            - schedule_posts
+
+        - id: publish
+          name: Publish Content
+          type: automated
+          platforms:
+            - wordpress
+            - linkedin
+            - twitter
+          schedule_options:
+            - immediate
+            - scheduled
+
+        - id: notify_stakeholders
+          name: Notify Stakeholders
+          type: automated
+          notifications:
+            - slack: "#content-published"
+            - email: sales_team
+            - email: leadership_team
+
+    - id: promotion
+      name: 6. Promotion & Distribution
+      description: Amplify content reach
+
+      steps:
+        - id: social_distribution
+          name: Social Media Distribution
+          type: automated
+          tool: buffer
+          schedule: 7_day_spread
+
+        - id: email_nurture
+          name: Email Nurture Integration
+          type: automated
+          tool: hubspot
+          segment: relevant_audience
+
+        - id: paid_promotion
+          name: Paid Promotion (Optional)
+          type: approval
+          assignee: cmo
+          budget_threshold: $500
+
+    - id: analysis
+      name: 7. Performance Analysis
+      description: Measure and report content performance
+
+      steps:
+        - id: collect_metrics
+          name: Collect Performance Metrics
+          type: automated
+          delay: 30_days
+          metrics:
+            - page_views
+            - time_on_page
+            - social_shares
+            - lead_generation
+            - conversion_rate
+
+        - id: generate_report
+          name: Generate Performance Report
+          type: automated
+          template: content_performance_report
+
+        - id: lessons_learned
+          name: Document Lessons Learned
+          type: task
+          assignee: content_manager
+          update_knowledge_base: true
+
+  integrations:
+    - tool: hubspot
+      usage: lead_tracking, email_distribution
+    - tool: google_analytics
+      usage: traffic_analysis
+    - tool: wordpress
+      usage: content_management
+    - tool: slack
+      usage: notifications
+    - tool: asana
+      usage: project_management
+
+  templates:
+    content_brief: /templates/content_brief_acme_v2.docx
+    performance_report: /templates/content_performance_report.xlsx
+
+  metadata:
+    client: acme-corp
+    category: content_marketing
+    priority: high
+    tags: [content-production, workflow, marketing, approval-gates]

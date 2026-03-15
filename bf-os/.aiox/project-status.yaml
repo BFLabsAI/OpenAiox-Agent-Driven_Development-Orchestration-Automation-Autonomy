@@ -1,0 +1,19 @@
+status:
+  branch: main
+  modifiedFiles:
+    - AGENTS.md
+    - README.md
+    - .claude/CLAUDE.md
+    - .claude/hooks/code-intel-pretool.cjs
+    - .aiox-core/package.json
+  modifiedFilesTotalCount: 5
+  recentCommits:
+    - 'chore: snapshot current BF-OS codebase'
+    - 'Initial commit: BF-OS personal operating system workspace'
+  currentEpic: null
+  currentStory: null
+  lastUpdate: '2026-03-12T00:00:00.000Z'
+  isGitRepo: true
+timestamp: 1773273600000
+ttl: 60
+gitFingerprint: null

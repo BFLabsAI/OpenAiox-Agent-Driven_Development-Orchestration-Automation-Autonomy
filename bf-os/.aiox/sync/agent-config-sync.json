@@ -1,0 +1,38 @@
+{
+  "lastUpdated": "2026-03-12T19:04:26.909Z",
+  "records": [
+    {
+      "id": "social-media-manager:codex",
+      "agentId": "social-media-manager",
+      "sourcePath": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS/.aiox-core/development/agents/social-media-manager.md",
+      "targetName": "codex",
+      "targetPath": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS/.codex/agents/social-media-manager.md",
+      "sourceHash": "1798b3ef0ff906ffd296c0a01428bf26",
+      "targetHash": "1798b3ef0ff906ffd296c0a01428bf26",
+      "syncStatus": "synced",
+      "lastSync": "2026-03-12T19:04:27.033Z"
+    },
+    {
+      "id": "social-media-manager:github-copilot",
+      "agentId": "social-media-manager",
+      "sourcePath": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS/.aiox-core/development/agents/social-media-manager.md",
+      "targetName": "github-copilot",
+      "targetPath": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS/.github/agents/social-media-manager.agent.md",
+      "sourceHash": "6ac323d919fe9d2b4ab45d1462b02140",
+      "targetHash": "6ac323d919fe9d2b4ab45d1462b02140",
+      "syncStatus": "synced",
+      "lastSync": "2026-03-12T19:04:27.034Z"
+    },
+    {
+      "id": "social-media-manager:antigravity",
+      "agentId": "social-media-manager",
+      "sourcePath": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS/.aiox-core/development/agents/social-media-manager.md",
+      "targetName": "antigravity",
+      "targetPath": "/Users/brunofalcao/Desktop/Aplicações/AIOS BF-HUB/BF-OS/.antigravity/rules/agents/social-media-manager.md",
+      "sourceHash": "bc030db9bd69c7111f5ea6ce4d1eb21e",
+      "targetHash": "bc030db9bd69c7111f5ea6ce4d1eb21e",
+      "syncStatus": "synced",
+      "lastSync": "2026-03-12T19:04:27.034Z"
+    }
+  ]
+}

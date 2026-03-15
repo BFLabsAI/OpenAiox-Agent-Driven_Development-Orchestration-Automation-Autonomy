@@ -1,0 +1,29 @@
+[mcp_servers.transcriptor]
+command = "docker"
+args = [
+  "run",
+  "--rm",
+  "-i",
+  "-e",
+  "WHISPER_MODE=api",
+  "-e",
+  "WHISPER_API_BASE_URL=https://api.naga.ac/v1",
+  "-e",
+  "WHISPER_API_KEY=ng-MnWQeZ9A7vVLMDsHd2IYdYmX300F0JnI",
+  "-e",
+  "WHISPER_MODEL=whisper-large-v3:free",
+  "-e",
+  "WHISPER_API_MODEL=whisper-large-v3:free",
+  "artsamsonov/transcriptor-mcp:latest",
+]
+
+[mcp_servers.supabase]
+command = "npx"
+args = [
+  "-y",
+  "@supabase/mcp-server-supabase@0.5.5",
+  "--access-token",
+  "sbp_d798d2c0507bf297d57edfce78ce3e52fff874f4",
+  "--project-ref",
+  "iixeygzkgfwetchjvpvo",
+]

@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "skills": {
+    "brainstorming": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "a1f04f375fe3e7619c838352fe730e3f65d31702c195694481a5aa97d8cd0e42"
+    },
+    "crawl4ai": {
+      "source": "brettdavies/crawl4ai-skill",
+      "sourceType": "github",
+      "computedHash": "876d20927617c9b25076b78da53795b5bab559fe6beb40b4cc4e3ef554561741"
+    },
+    "deploy-to-vercel": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "computedHash": "d2b5bcc7c09fdb649129ffc7dd7b647ec1b155736974b974292675afd588cb39"
+    },
+    "dispatching-parallel-agents": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "534432f7d0af6f567ec505ef251e6bbf0a8f2d12a34d9da9517fb131dd9c8646"
+    },
+    "educates-course-design": {
+      "source": "educates/educates-course-design-skill",
+      "sourceType": "github",
+      "computedHash": "7ba6b32e7a3f07b291a85ff51a03d68a6f6d94076128c0f86789e7932dd11822"
+    },
+    "executing-plans": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "2f709d1a2c7564f8ce6a9bb707e7f5451117ba80f8e8e2302662c29bc61246a6"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "computedHash": "6412eb4eb3b91595ebab937f0c69501240e7ba761b3d82510b5cf506ec5c7adc"
+    },
+    "firecrawl-scrape": {
+      "source": "firecrawl/cli",
+      "sourceType": "github",
+      "computedHash": "16140e3afef515dcada6a0ee520fb76a8daf75f673e80aa1efef8746ad84fcb7"
+    },
+    "frontend-slides": {
+      "source": "zarazhangrui/frontend-slides",
+      "sourceType": "github",
+      "computedHash": "8525851ba95a4ad69345164d322aad4c8dd2eebfd85267428f9ed948e21051b2"
+    },
+    "gemini-imagegen": {
+      "source": "everyinc/compound-engineering-plugin",
+      "sourceType": "github",
+      "computedHash": "39913b4a23cdb3a213bb3df18e309d6bf563170334a532778e7acb8e47a307f6"
+    },
+    "google-ads-scripts": {
+      "source": "henkisdabro/wookstar-claude-plugins",
+      "sourceType": "github",
+      "computedHash": "e82628783344b698a4ef760e17e66c3a8d7ce260456ef46aa82b18170f376565"
+    },
+    "instagram-research": {
+      "source": "bradautomates/head-of-content",
+      "sourceType": "github",
+      "computedHash": "80568f3c60115b5d96a99ba777220501cebfbe6a72e8c72c1429ff8942baec59"
+    },
+    "launch-strategy": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "computedHash": "5d74a25820c4f36d58dd90bafa2f3bfe0350806b699d6a16d2afad53ec7a02fe"
+    },
+    "marketing-psychology": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "computedHash": "ddec844d01d102687f89749e1d3a9f7a9019010dce1039a7d442189f39726ad4"
+    },
+    "n8n-mcp-tools-expert": {
+      "source": "czlonkowski/n8n-skills",
+      "sourceType": "github",
+      "computedHash": "eba19c1fa6bacd0609b99a78d5883cb06a89b4c5442cb24c5482bd0513a0ee33"
+    },
+    "n8n-workflow-patterns": {
+      "source": "czlonkowski/n8n-skills",
+      "sourceType": "github",
+      "computedHash": "ca96b2c12c2712365e4e95ae07d7dac464d7810cf9781de542e57ded2a88c927"
+    },
+    "nano-banana-pro-prompts-recommend-skill": {
+      "source": "youmind-openlab/nano-banana-pro-prompts-recommend-skill",
+      "sourceType": "github",
+      "computedHash": "e0ad459044804c4735a99251abbc4903e061e12456bc16fae3c98d7ccf00a12b"
+    },
+    "notebooklm": {
+      "source": "pleaseprompto/notebooklm-skill",
+      "sourceType": "github",
+      "computedHash": "2902e68071784c81597644309206b6b127e49b62a145cc9cbbbb73bfaeeeb86c"
+    },
+    "paid-ads": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "computedHash": "74be53d9e279bafaf1f53e2612cbba0d9e4750df4116496732d877782f0c3a48"
+    },
+    "proposal-writer": {
+      "source": "ncklrs/startup-os-skills",
+      "sourceType": "github",
+      "computedHash": "9cefd425f25f7d05869647986fa8d7f2649a0c1ccefe4b74cd4378335da6c85c"
+    },
+    "remotion-ads": {
+      "source": "maartenlouis/remotion-ads",
+      "sourceType": "github",
+      "computedHash": "c33d454af1643abd85fb14c066f5f061c65680156ed24965a4a726966fa9c68f"
+    },
+    "remotion-best-practices": {
+      "source": "remotion-dev/skills",
+      "sourceType": "github",
+      "computedHash": "9851afb52e1b892c43b2af973bda1776ce01fedfdfe704e0cfd70069a3a9c300"
+    },
+    "self-improvement": {
+      "source": "pskoett/self-improving-agent",
+      "sourceType": "github",
+      "computedHash": "7104cbf31bf1a36659004a0ca1c08e65f47d0f3c56413a3fc3ef65a438b3861b"
+    },
+    "skill-creator": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "computedHash": "b122f4d1e91aa1d83027e050b5b37c3156203ee85458d7b1360bc48167c9e02a"
+    },
+    "social-content": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "computedHash": "85ffbc05cf88939ba3ff643a315928185af16181470349dfbaad2880047c9900"
+    },
+    "social-media-api-best-practices": {
+      "source": "getlate-dev/social-media-api-best-practices",
+      "sourceType": "github",
+      "computedHash": "c3e1514837a4d3aade95335c6959afa508b83ecabfa6c7ea6a7db3d4e886e313"
+    },
+    "social-media-marketing": {
+      "source": "dengineproblem/agents-monorepo",
+      "sourceType": "github",
+      "computedHash": "1b248a7a12c2f91ad0a20a058d6b37d43e47c32c230a35f3f27855a4f752e10b"
+    },
+    "superdesign": {
+      "source": "superdesigndev/superdesign-skill",
+      "sourceType": "github",
+      "computedHash": "7208b5e2e1145d76abcd698b2a9085952d986022ec2d5d8b9f972106b1b2447b"
+    },
+    "tiktok-research": {
+      "source": "bradautomates/head-of-content",
+      "sourceType": "github",
+      "computedHash": "b1d1372f93a44247fedeb2e6fa7c5bef1f9857fa91c8a81aa39d61811c2e6cd2"
+    },
+    "using-git-worktrees": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "52bbb4b6e80918e83e92a1514f3b3757712154c2a8a42de24919e48a794c54fc"
+    },
+    "using-superpowers": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "5ed84a512f8664cc440ff26b19a0087eae6b2979e9e79cb26366b7f7b134e758"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "computedHash": "afeca00ac2f492d88fdd010e73d91719a5b57c564bb4a73325b0bd77e11323ab"
+    },
+    "whatsapp-cloud-api": {
+      "source": "bellopushon/whatsapp-cloud-api",
+      "sourceType": "github",
+      "computedHash": "a91635f80534895f398d463b9a8a77ea28ce0785d90c57cbcf21e655300f9876"
+    },
+    "writing-plans": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "0a4f401596106cfa62c8fd821326c23ef6969a99792dc64691163ec2737f3ec7"
+    }
+  }
+}

@@ -1,0 +1,212 @@
+client:
+  name: Acme Corporation
+  slug: acme-corp
+  status: active
+  created_date: 2026-03-12
+  last_updated: 2026-03-12
+
+  profile:
+    industry: B2B SaaS - Supply Chain Management
+    company_size: 50 employees
+    funding_stage: Series A
+    location:
+      headquarters: Austin, TX
+      timezone: America/Chicago
+      remote_first: true
+    website: https://www.acmecorp.example
+    founded_year: 2022
+
+  contacts:
+    primary:
+      name: Michael Torres
+      title: Chief Marketing Officer
+      email: michael.torres@acmecorp.example
+      phone: +1 (512) 555-0102
+    executive_sponsor:
+      name: Sarah Chen
+      title: Chief Executive Officer
+      email: sarah.chen@acmecorp.example
+      phone: +1 (512) 555-0101
+    technical_lead:
+      name: David Park
+      title: Chief Technology Officer
+      email: david.park@acmecorp.example
+      phone: +1 (512) 555-0104
+    sales_lead:
+      name: Jennifer Walsh
+      title: VP of Sales
+      email: jennifer.walsh@acmecorp.example
+      phone: +1 (512) 555-0103
+
+  engagement:
+    start_date: 2026-03-01
+    contract_type: retainer
+    tier: growth
+    monthly_hours: 80
+    primary_services:
+      - content_strategy
+      - paid_media
+      - marketing_automation
+      - competitive_intelligence
+
+  goals:
+    short_term:
+      - Increase qualified demo requests by 40% in Q2 2026
+      - Reduce customer acquisition cost from $850 to $600
+      - Launch Analytics Pro product line by April 15, 2026
+    long_term:
+      - Achieve $10M ARR by end of 2026
+      - Expand to 3 international markets
+      - Become category leader in mid-market supply chain
+
+  target_audience:
+    primary:
+      persona: Operations Director Olivia
+      title: VP of Operations / Supply Chain Director
+      company_size: 200-1000 employees
+      pain_points:
+        - Fragmented supply chain visibility
+        - Manual reporting consumes 20+ hours/week
+        - Difficulty predicting inventory needs
+    secondary:
+      persona: IT Manager Marcus
+      title: IT Director / Systems Administrator
+      concerns:
+        - Integration complexity
+        - Data security and compliance
+        - Implementation timeline
+
+  brand:
+    voice:
+      tone: Professional, data-driven, confident but approachable
+      style: Educational with subtle promotion
+    key_messages:
+      - "Visibility into every link of your supply chain"
+      - "From chaos to clarity in 30 days"
+      - "Trusted by 500+ mid-market companies"
+    colors:
+      primary: "#0066CC"
+      secondary: "#6B7280"
+      accent: "#10B981"
+    fonts:
+      digital: Inter
+      print: Georgia
+
+  technology_stack:
+    crm: Salesforce
+    marketing_automation: HubSpot
+    analytics:
+      - Google Analytics 4
+      - Mixpanel
+    advertising:
+      - Google Ads
+      - LinkedIn Ads
+      - Meta Ads
+    content:
+      - WordPress
+      - Figma
+    communication:
+      - Slack
+      - Google Workspace
+    project_management: Asana
+
+  campaigns:
+    active:
+      - id: campaign_001
+        name: Analytics Pro Launch
+        type: product_launch
+        start_date: 2026-04-01
+        end_date: 2026-04-30
+        budget: 75000
+        status: planning
+      - id: campaign_002
+        name: Q2 Content Campaign
+        type: content_marketing
+        start_date: 2026-05-01
+        end_date: 2026-05-31
+        budget: 45000
+        status: planned
+    upcoming:
+      - id: campaign_003
+        name: ABM Enterprise Push
+        type: account_based_marketing
+        start_date: 2026-06-01
+        end_date: 2026-06-30
+        budget: 60000
+        status: planning
+
+  metrics:
+    current:
+      monthly_website_visitors: 45000
+      demo_request_rate: 2.1
+      mql_to_sql_conversion: 25
+      sales_cycle_days: 68
+      customer_ltv: 24000
+      cac: 850
+    targets:
+      monthly_website_visitors: 70000
+      demo_request_rate: 3.5
+      mql_to_sql_conversion: 35
+      sales_cycle_days: 45
+      customer_ltv: 30000
+      cac: 600
+
+  workflows:
+    imported:
+      - name: Lead Nurture Sequence
+        source: n8n
+        file: 02-workflows/imported/n8n-lead-nurture-workflow.yaml
+        status: active
+    produced:
+      - name: Content Production Pipeline
+        file: 02-workflows/produced/content-production-pipeline.yaml
+        status: active
+
+  documents:
+    raw:
+      - name: Q2 Strategy Session Notes
+        file: 01-docs/raw/imported-strategy-note.txt
+        imported_date: 2026-03-12
+    pretty:
+      - name: Q2 Strategic Planning Session
+        file: 01-docs/pretty/q2-strategy-session.md
+        processed_date: 2026-03-12
+
+  prompts:
+    agents:
+      - name: Social Media Manager
+        file: 03-prompts/agents/social-media-manager.md
+    tools:
+      - name: Meta Ads Campaign Generator
+        file: 03-prompts/tools/meta-ads-campaign.md
+    general_purpose:
+      - name: Market Research Assistant
+        file: 03-prompts/general-purpose/market-research.md
+
+  general_docs:
+    - name: Key Contacts
+      file: 04-general-docs/contacts.md
+    - name: Working Preferences
+      file: 04-general-docs/preferences.md
+
+  notes:
+    - Recent Series A funding ($12M) announced in January 2026
+    - New CMO joined in February, restructuring marketing team
+    - Competitor Chainalytics had outage in March - opportunity for messaging
+    - Upcoming trade show: Supply Chain Expo, Chicago (June 15-17)
+    - CEO is former VP of Product at major logistics company
+    - Team is distributed across US (Austin, Denver, Atlanta)
+
+  tags:
+    - b2b-saas
+    - supply-chain
+    - series-a
+    - growth-stage
+    - tech-startup
+    - mid-market
+
+  metadata:
+    version: "1.0"
+    last_sync: 2026-03-12T12:00:00Z
+    managed_by: bf-os-client-management
+    example_client: true

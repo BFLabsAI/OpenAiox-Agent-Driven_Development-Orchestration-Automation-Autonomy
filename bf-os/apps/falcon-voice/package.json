@@ -1,0 +1,60 @@
+{
+  "name": "@aiox/falcon-voice",
+  "version": "1.0.0",
+  "description": "AIOX Voice System - JARVIS-like voice interaction with Claude Code and Codex",
+  "main": "index.js",
+  "bin": {
+    "falcon": "./bin/falcon.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "app": "node ./web/server.js",
+    "web": "node index.js app",
+    "doctor": "node index.js doctor",
+    "test": "node ./scripts/jest-lite.js",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "aiox",
+    "voice",
+    "assistant",
+    "jarvis",
+    "falcon",
+    "speech-to-text",
+    "text-to-speech",
+    "langchain"
+  ],
+  "author": "AIOX Fullstack Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google-cloud/speech": "^6.0.0",
+    "@google-cloud/text-to-speech": "^5.0.0",
+    "@langchain/community": "^0.2.0",
+    "@langchain/core": "^0.2.0",
+    "@langchain/google-genai": "^0.0.10",
+    "@langchain/openai": "^0.2.0",
+    "blessed": "^0.1.81",
+    "chalk": "^4.1.2",
+    "chromadb": "^1.8.0",
+    "commander": "^12.1.0",
+    "dotenv": "^16.6.1",
+    "fs-extra": "^11.3.0",
+    "js-yaml": "^4.1.0",
+    "langchain": "^0.2.0",
+    "mic": "^2.1.2",
+    "node-wav": "^0.0.2",
+    "ora": "^5.4.1",
+    "pcm-util": "^2.0.1",
+    "speaker": "^0.5.5",
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

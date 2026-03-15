@@ -1,0 +1,135 @@
+workflow:
+  name: Lead Nurture Sequence - Imported from n8n
+  version: "1.0"
+  source: n8n
+  imported_date: 2026-03-12
+  original_id: wf_lead_nurture_001
+
+  description: |
+    Automated lead nurture sequence for new MQLs. Triggers when a lead
+    reaches MQL score threshold in HubSpot. Sends personalized email
+    sequence over 14 days with sales handoff at day 7 if engagement
+    threshold is met.
+
+  trigger:
+    type: webhook
+    source: hubspot
+    event: mql_scored
+    condition: score >= 50
+
+  nodes:
+    - id: start
+      type: trigger
+      name: MQL Scored Trigger
+
+    - id: enrich_data
+      type: action
+      name: Enrich Lead Data
+      tool: clearbit
+      config:
+        enrich_company: true
+        enrich_person: true
+
+    - id: segment_lead
+      type: condition
+      name: Segment by Company Size
+      branches:
+        - condition: company_size >= 500
+          target: enterprise_sequence
+        - condition: company_size >= 100
+          target: midmarket_sequence
+        - default: smb_sequence
+
+    - id: enterprise_sequence
+      type: action
+      name: Enterprise Email Sequence
+      tool: hubspot
+      config:
+        template: enterprise_nurture_v2
+        delay_days: [0, 3, 7, 14]
+
+    - id: midmarket_sequence
+      type: action
+      name: Mid-Market Email Sequence
+      tool: hubspot
+      config:
+        template: midmarket_nurture_v2
+        delay_days: [0, 2, 5, 10]
+
+    - id: smb_sequence
+      type: action
+      name: SMB Email Sequence
+      tool: hubspot
+      config:
+        template: smb_nurture_v2
+        delay_days: [0, 1, 3, 7]
+
+    - id: check_engagement
+      type: condition
+      name: Check Email Engagement
+      condition: email_opens >= 2 OR link_clicks >= 1
+
+    - id: create_task
+      type: action
+      name: Create Sales Task
+      tool: salesforce
+      config:
+        task_type: follow_up_call
+        priority: high
+        due_days: 1
+
+    - id: notify_slack
+      type: action
+      name: Notify Sales Team
+      tool: slack
+      config:
+        channel: "#sales-hot-leads"
+        message_template: hot_lead_alert
+
+    - id: end
+      type: terminal
+      name: End Workflow
+
+  edges:
+    - from: start
+      to: enrich_data
+    - from: enrich_data
+      to: segment_lead
+    - from: segment_lead
+      to: enterprise_sequence
+      condition: enterprise
+    - from: segment_lead
+      to: midmarket_sequence
+      condition: midmarket
+    - from: segment_lead
+      to: smb_sequence
+      condition: smb
+    - from: enterprise_sequence
+      to: check_engagement
+    - from: midmarket_sequence
+      to: check_engagement
+    - from: smb_sequence
+      to: check_engagement
+    - from: check_engagement
+      to: create_task
+      condition: engaged
+    - from: check_engagement
+      to: end
+      condition: not_engaged
+    - from: create_task
+      to: notify_slack
+    - from: notify_slack
+      to: end
+
+  settings:
+    retry_policy:
+      max_attempts: 3
+      backoff: exponential
+    timeout: 300
+    concurrency: 10
+
+  metadata:
+    created_by: michael.torres@acmecorp.example
+    created_date: 2026-02-15
+    last_modified: 2026-03-01
+    tags: [lead-nurture, email, hubspot, sales-handoff]

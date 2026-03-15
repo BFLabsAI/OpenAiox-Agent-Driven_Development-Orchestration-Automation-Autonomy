@@ -1,0 +1,102 @@
+workflow:
+  id: weekly-demand-gen-operating-system
+  name: Weekly Demand Generation Operating System
+  type: operating-system
+  description: Weekly operating cadence for DG CMO and full marketing team.
+  owner: dg-cmo
+  version: 1.0.0
+  sequence:
+    - agent: dg-cmo
+      action: task:dg-cmo-run-demand-generation-cycle
+      creates: weekly_operating_plan.md
+
+    - agent: revops-strategist
+      requires: weekly_operating_plan.md
+      action: task:revops-strategist-define-revenue-strategy
+      creates: revops_blueprint.md
+
+    - agent: paid-media-lead
+      requires: revops_blueprint.md
+      action: task:paid-media-lead-execute-paid-acquisition
+      creates: paid_acquisition_report.md
+
+    - agent: copy-chief
+      requires: revops_blueprint.md
+      action: task:copy-chief-produce-conversion-copy
+      creates: conversion_copy_system.md
+
+    - agent: ux-conversion-lead
+      requires: conversion_copy_system.md
+      action: task:ux-conversion-lead-design-conversion-experience
+      creates: conversion_ux_spec.md
+
+    - agent: crm-lifecycle-lead
+      requires: revops_blueprint.md
+      action: task:crm-lifecycle-lead-run-crm-lifecycle
+      creates: lifecycle_automation_plan.md
+
+    - agent: sales-qualification-lead
+      requires: lifecycle_automation_plan.md
+      action: task:sales-qualification-lead-run-sales-qualification-handoff
+      creates: qualification_handoff_protocol.md
+
+    - agent: founder-growth-lead
+      requires: revops_blueprint.md
+      action: task:founder-growth-lead-execute-founder-led-growth
+      creates: founder_growth_plan.md
+
+    - agent: marketing-ops-planner
+      requires: paid_acquisition_report.md
+      action: task:marketing-ops-planner-orchestrate-campaign-plan
+      creates: integrated_campaign_plan.md
+
+    - agent: analytics-dashboard-lead
+      requires: integrated_campaign_plan.md
+      action: task:analytics-dashboard-lead-build-kpi-dashboard-system
+      creates: dashboard_system.md
+      validates: weekly_kpi_review
+
+  handoff_prompts:
+    - from: dg-cmo
+      to: revops-strategist
+      prompt: "Use weekly targets and constraints to define the RevOps blueprint."
+    - from: revops-strategist
+      to: paid-media-lead
+      prompt: "Execute acquisition based on funnel priorities and target economics."
+    - from: paid-media-lead
+      to: copy-chief
+      prompt: "Provide channel context so messaging variants can be tested by intent."
+    - from: copy-chief
+      to: ux-conversion-lead
+      prompt: "Design conversion flow that preserves message hierarchy and CTA intent."
+    - from: ux-conversion-lead
+      to: crm-lifecycle-lead
+      prompt: "Align lifecycle capture and handoff logic with conversion journey."
+    - from: crm-lifecycle-lead
+      to: sales-qualification-lead
+      prompt: "Calibrate qualification gates from lifecycle and CRM signal quality."
+    - from: sales-qualification-lead
+      to: founder-growth-lead
+      prompt: "Use qualification learnings to sharpen founder-led narrative themes."
+    - from: founder-growth-lead
+      to: marketing-ops-planner
+      prompt: "Integrate founder-led actions into campaign timeline and dependencies."
+    - from: marketing-ops-planner
+      to: analytics-dashboard-lead
+      prompt: "Track execution outcomes and produce KPI diagnosis for weekly review."
+
+metadata:
+  cadence: weekly
+  review_day: friday
+
+outputs:
+  - weekly_operating_plan.md
+  - revops_blueprint.md
+  - integrated_campaign_plan.md
+  - dashboard_system.md
+
+success_criteria:
+  - Pipeline coverage target reached
+  - MQL to SQL conversion improvement trend
+  - Campaign delivery on planned cadence
+  - Weekly KPI review executed

@@ -1,0 +1,26 @@
+{
+  "name": "@bf-os/client-scripts",
+  "version": "1.0.0",
+  "description": "CLI scripts for managing BF-OS clients",
+  "main": "client-cli.js",
+  "bin": {
+    "client-cli": "./client-cli.js",
+    "create-client": "./create-client.js",
+    "process-docs": "./process-docs.js",
+    "sync-workflows": "./sync-workflows.js"
+  },
+  "scripts": {
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "bf-os",
+    "clients",
+    "cli",
+    "automation"
+  ],
+  "author": "BF-OS",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

@@ -1,0 +1,2868 @@
+{
+  "name": "003. gerar pagamento  | Itarget",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1344,
+        944
+      ],
+      "id": "e9003657-ba87-485f-ace2-f7f3c1430ecc",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ad7a5743-83c5-49cb-81a2-26839f50f9ff",
+              "name": "telefone",
+              "value": "={{ $json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "96e46ccc-fe80-4c07-9cdc-d7eace167e7f",
+              "name": "pagamento",
+              "value": "={{ $json.query.Forma_de_pagamento }}",
+              "type": "string"
+            },
+            {
+              "id": "1c9f33eb-98b8-4612-b98b-042537cd6184",
+              "name": "cliente",
+              "value": "demo",
+              "type": "string"
+            },
+            {
+              "id": "a7a9137a-c21b-44c6-bd34-8e8ff46b4c42",
+              "name": "evento",
+              "value": "={{ $json.query.Evento }}",
+              "type": "string"
+            },
+            {
+              "id": "c2de91a2-5ff9-4dfb-916f-8e41c49f8b34",
+              "name": "query.pagarcomanuidades",
+              "value": "={{ $json.query.pagarcomanuidades }}",
+              "type": "string"
+            },
+            {
+              "id": "8920b6cc-3918-429c-b4fd-23ed6cef03bc",
+              "name": "query.eventId",
+              "value": "={{ $json.query.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1136,
+        944
+      ],
+      "id": "f7fe3806-5ef0-452c-9956-59abcf9c8a3c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "users_itarget_api",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $json.telefone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        928
+      ],
+      "id": "0daa23d8-342b-467e-863d-d8340f4f5b56",
+      "name": "Get a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Otai83XRXcaHxIGf",
+          "name": "Supabase Bf Labs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "events_itarget_api",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "person_id",
+              "keyValue": "={{ $json.person_id }}"
+            },
+            {
+              "keyName": "id",
+              "keyValue": "={{ $('Edit Fields').item.json.query.eventId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        928
+      ],
+      "id": "6aabf592-bc3d-49dc-aca6-4c55f09cdafd",
+      "name": "Get a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Otai83XRXcaHxIGf",
+          "name": "Supabase Bf Labs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://demo.api.teste.itarget.com.br/api/subscription/persons/subscribe",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row').item.json.access_token }}"
+            },
+            {
+              "name": "token",
+              "value": "MTQ="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"paymentPlanId\": [\n    {{ $('Get a row1').item.json.full_payload.paymentPlan.id }}\n  ],\n  \"registrationAnnuityIds\": [{{ $json.subscriptionIds }}],\n  \"originInscription\": 5\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1008,
+        416
+      ],
+      "id": "ca17ca16-dfe1-4383-adf5-de3d84a60cba",
+      "name": "HTTP Request1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $('Edit Fields').item.json.cliente }}.api.itarget.com.br/api/subscription/payments/methods",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "costCenterId",
+              "value": "={{ $json.data[0].accountReceive[0].costCenterId }}"
+            },
+            {
+              "name": "accountReceiveIds[]",
+              "value": "={{ $json.data[0].accountReceive[0].id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row').item.json.accesstoken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1008,
+        -304
+      ],
+      "id": "2e86c9cf-d7b0-4e19-b7da-8b3e72fa12db",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1cdd4de0-a0ec-4d32-9d8e-06079e4f6bea",
+              "name": "response",
+              "value": "Voce já está inscrito nessa atividade",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2032,
+        736
+      ],
+      "id": "1a9655c4-849b-4fd2-ba7c-1bc9dcebebdb",
+      "name": "Edit Fields6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea24bd7c-10ff-4107-b8b6-2d35adedf73d",
+              "name": "pixgetwayId",
+              "value": "={{ $json.data[1].gatewayId }}",
+              "type": "number"
+            },
+            {
+              "id": "1cc791e6-f1b5-49c7-9058-6e96c43f9f3d",
+              "name": "cardgetwayId",
+              "value": "={{ $json.data[2].gatewayId }}",
+              "type": "number"
+            },
+            {
+              "id": "5f20cddc-164d-4849-bf44-dd73585cc348",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -784,
+        -304
+      ],
+      "id": "0fc1400f-5277-4d55-ace5-4c590e0f6a0d",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "inscricoes_sbot",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Get a row1').item.json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "typepixid",
+              "fieldValue": "={{ $json.pixgetwayId }}"
+            },
+            {
+              "fieldId": "typecardid",
+              "fieldValue": "={{ $json.cardgetwayId }}"
+            },
+            {
+              "fieldId": "accountreciveid",
+              "fieldValue": "={{ $('HTTP Request1').item.json.data[0].accountReceive[0].id }}"
+            },
+            {
+              "fieldId": "link_gerado",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -304
+      ],
+      "id": "7ebe2c03-d439-45aa-9ba1-83b8c7f2caa7",
+      "name": "Update a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "Otai83XRXcaHxIGf",
+          "name": "Supabase Bf Labs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8aadb81-56c5-4e0a-bc40-a913c6450925",
+              "name": "url",
+              "value": "={{ $('HTTP Request1').item.json.data[0].cartUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -848,
+        -496
+      ],
+      "id": "d7aa9784-7126-447e-8585-6257e56f608e",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01aa56a4-a93b-430a-85c1-35a41620d84c",
+              "name": "resposnse",
+              "value": "=Aqui está o link de pagamento e finalização da inscrição no evento, por favor envie ao cliente  {{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "cb4452cd-1457-40ce-9343-7c2be9c4f6ac",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        -496
+      ],
+      "id": "9f9d6e89-987a-4f94-9a08-188447a95f3a",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        928
+      ],
+      "id": "0fe31946-cb25-4fae-a894-5e06a0dbeb97",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ae8d8424-7dae-4be8-814b-1e5518a8e258",
+              "leftValue": "={{ $json.query.pagarcomanuidades }}",
+              "rightValue": "sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -928,
+        944
+      ],
+      "id": "e708ea44-8349-4d1e-895b-ec3a77dc4640",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "  // n8n Code Node (JavaScript)\n\n  // Primeiro item de entrada\n  const item = $input.first().json;\n\n  // Se vier dentro de \"full_payload.paymentPlan\"\n  const plan =\n    item.full_payload?.paymentPlan ||\n    item.payment_plan;\n\n  // Validação básica\n  if (!plan || !Array.isArray(plan.pendingMembershipFee)) {\n    return [{\n      subscriptionIds: null,\n      feeDetails: [],\n    }];\n  }\n\n  const fees = plan.pendingMembershipFee;\n\n  // Mantém o campo original\n  const ids = fees\n    .map(fee => fee.subscriptionId)\n    .filter(id => id !== null && id !== undefined)\n    .join(',');\n\n  // Novo campo estruturado para o front\n  const feeDetails = fees.map((fee, index) => ({\n    index,\n    subscriptionId: fee.subscriptionId ?? null,\n    description: fee.description ?? null,\n    amount: fee.amount ?? null,\n  }));\n\n  return [{\n    subscriptionIds: ids || null,\n    feeDetails,\n  }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        928
+      ],
+      "id": "11656580-7246-442c-819a-919735e554f6",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://demo.api.teste.itarget.com.br/api/subscription/persons/subscribe",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            },
+            {
+              "name": "token",
+              "value": "MTQ="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"paymentPlanId\": [\n    {{ $('Limit1').item.json.full_payload.paymentPlan.id }}\n  ],\n  \"registrationAnnuityIds\": [],\n  \"originInscription\": 5\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        992,
+        2160
+      ],
+      "id": "b3d55160-cfcf-4364-b666-03624ed52ad3",
+      "name": "HTTP Request5",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $('Edit Fields').item.json.cliente }}.api.itarget.com.br/api/subscription/payments/methods",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "costCenterId",
+              "value": "={{ $json.data[0].accountReceive[0].costCenterId }}"
+            },
+            {
+              "name": "accountReceiveIds[]",
+              "value": "={{ $json.data[0].accountReceive[0].id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row3').item.json.accesstoken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -208,
+        -400
+      ],
+      "id": "d78ea55d-d076-4246-96f7-3f2b220a8b6a",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea24bd7c-10ff-4107-b8b6-2d35adedf73d",
+              "name": "pixgetwayId",
+              "value": "={{ $json.data[1].gatewayId }}",
+              "type": "number"
+            },
+            {
+              "id": "1cc791e6-f1b5-49c7-9058-6e96c43f9f3d",
+              "name": "cardgetwayId",
+              "value": "={{ $json.data[2].gatewayId }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        -400
+      ],
+      "id": "69de922d-2f14-4a93-b312-da5977eb1962",
+      "name": "Edit Fields8"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "inscricoes_sbot",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Get a row4').item.json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "typepixid",
+              "fieldValue": "={{ $json.pixgetwayId }}"
+            },
+            {
+              "fieldId": "typecardid",
+              "fieldValue": "={{ $json.cardgetwayId }}"
+            },
+            {
+              "fieldId": "accountreciveid",
+              "fieldValue": "={{ $('HTTP Request5').item.json.data[0].accountReceive[0].id }}"
+            },
+            {
+              "fieldId": "link_gerado",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -400
+      ],
+      "id": "29d2a901-fbae-427f-90fb-b8bc1d28687e",
+      "name": "Update a row1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "Otai83XRXcaHxIGf",
+          "name": "Supabase Bf Labs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8aadb81-56c5-4e0a-bc40-a913c6450925",
+              "name": "url",
+              "value": "={{ $('HTTP Request5').item.json.data[0].cartUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -400
+      ],
+      "id": "42f9cd4f-d6e7-4235-862f-90662258db64",
+      "name": "Edit Fields9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01aa56a4-a93b-430a-85c1-35a41620d84c",
+              "name": "resposnse",
+              "value": "=Aqui está o link de pagamento e finalização da inscrição no evento, por favor envie ao cliente  {{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -400
+      ],
+      "id": "bb271b93-8188-4c4f-8874-896cb2dc1fc3",
+      "name": "Edit Fields10"
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        1216
+      ],
+      "id": "e9ca80b9-201d-4c73-a5f3-1e4e5923d104",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "jsCode": "  // n8n Code Node (JavaScript)\n\n  // Primeiro item de entrada\n  const item = $input.first().json;\n\n  // Se vier dentro de \"full_payload.paymentPlan\"\n  const plan =\n    item.full_payload?.paymentPlan ||\n    item.payment_plan;\n\n  // Validação básica\n  if (!plan || !Array.isArray(plan.pendingMembershipFee)) {\n    return [{\n      subscriptionIds: null,\n      feeDetails: [],\n    }];\n  }\n\n  const fees = plan.pendingMembershipFee;\n\n  // Mantém o campo original\n  const ids = fees\n    .map(fee => fee.subscriptionId)\n    .filter(id => id !== null && id !== undefined)\n    .join(',');\n\n  // Novo campo estruturado para o front\n  const feeDetails = fees.map((fee, index) => ({\n    index,\n    subscriptionId: fee.subscriptionId ?? null,\n    description: fee.description ?? null,\n    amount: fee.amount ?? null,\n  }));\n\n  return [{\n    subscriptionIds: ids || null,\n    feeDetails,\n  }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        1216
+      ],
+      "id": "868c78c7-8565-4b02-b174-765560984b0e",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a62dc01-d588-4767-b770-765170ef5f5f",
+              "leftValue": "={{ $json.error.message }}",
+              "rightValue": "Uma pessoa só pode estar inscrita uma única vez em uma mesma agenda/atividade.",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        752
+      ],
+      "id": "79129cfa-d0b7-47e5-a2a6-e744d99aa9ad",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "84bb7d32-d343-42e3-a535-ce0932dee5da",
+              "name": "error.message",
+              "value": "={{\n(() => {\n  const raw = $json.error?.message;\n  if (!raw) return 'Erro desconhecido';\n\n  try {\n    // remove \"400 - \" se existir\n    const cleaned = raw.replace(/^\\d+\\s-\\s/, '');\n\n    // primeiro parse (remove as aspas externas)\n    const first = JSON.parse(cleaned);\n\n    // segundo parse (quando vem escapado)\n    const second = typeof first === 'string'\n      ? JSON.parse(first)\n      : first;\n\n    return second?.data?.message || raw;\n  } catch (e) {\n    return raw;\n  }\n})()\n}}",
+              "type": "string"
+            },
+            {
+              "id": "e13d2b73-14c6-46a8-b360-e89a8f5a0f9a",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        752
+      ],
+      "id": "1ad0f701-b8c4-4b57-980b-6db1c08df5b7",
+      "name": "Edit Fields11"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1cdd4de0-a0ec-4d32-9d8e-06079e4f6bea",
+              "name": "response",
+              "value": "Voce já está inscrito nessa atividade",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1712,
+        2384
+      ],
+      "id": "28b51171-ff87-41aa-835b-0f4d3bf7b448",
+      "name": "Edit Fields12"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a62dc01-d588-4767-b770-765170ef5f5f",
+              "leftValue": "={{ $json.error.message }}",
+              "rightValue": "Uma pessoa só pode estar inscrita uma única vez em uma mesma agenda/atividade.",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        2400
+      ],
+      "id": "eebe4df8-2250-4407-adde-183796aa65c8",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "84bb7d32-d343-42e3-a535-ce0932dee5da",
+              "name": "error.message",
+              "value": "={{\n(() => {\n  const raw = $json.error?.message;\n  if (!raw) return 'Erro desconhecido';\n\n  try {\n    // remove \"400 - \" se existir\n    const cleaned = raw.replace(/^\\d+\\s-\\s/, '');\n\n    // primeiro parse (remove as aspas externas)\n    const first = JSON.parse(cleaned);\n\n    // segundo parse (quando vem escapado)\n    const second = typeof first === 'string'\n      ? JSON.parse(first)\n      : first;\n\n    return second?.data?.message || raw;\n  } catch (e) {\n    return raw;\n  }\n})()\n}}",
+              "type": "string"
+            },
+            {
+              "id": "e13d2b73-14c6-46a8-b360-e89a8f5a0f9a",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        2384
+      ],
+      "id": "79e0a805-e527-4a4b-a2d5-af7f305106a3",
+      "name": "Edit Fields13"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-full-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpeGV5Z3prZ2Z3ZXRjaGp2cHZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU2MDc5NjMsImV4cCI6MjA3MTE4Mzk2M30.gWKk7Q1L_9Ci4j1AF05Di_ST6ZMF2F5l6zvoyKh_VMc"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "person_id",
+              "value": "={{ $('Get a row').item.json.person_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1072,
+        -464
+      ],
+      "id": "de7b2bc2-5dfb-466b-9706-fc250f3de261",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "users_itarget_api",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "keyValue": "={{ $json.telefone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        1232
+      ],
+      "id": "54eb5c72-ba58-4297-8316-8da86c83d88f",
+      "name": "Get a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Otai83XRXcaHxIGf",
+          "name": "Supabase Bf Labs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "events_itarget_api",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "person_id",
+              "keyValue": "={{ $json.person_id }}"
+            },
+            {
+              "keyName": "id",
+              "keyValue": "={{ $('Edit Fields').item.json.query.eventId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        1232
+      ],
+      "id": "beb8c434-e60b-450e-a604-6bcecb64e053",
+      "name": "Get a row3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Otai83XRXcaHxIGf",
+          "name": "Supabase Bf Labs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-full-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "person_id",
+              "value": "={{ $('Get a row2').item.json.person_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3008,
+        1808
+      ],
+      "id": "4f53b3a2-be1e-42de-b054-c109630beed4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8aadb81-56c5-4e0a-bc40-a913c6450925",
+              "name": "url",
+              "value": "={{ $('HTTP Request5').item.json.data[0].cartUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2896,
+        1344
+      ],
+      "id": "0b41007f-e382-41d4-a016-e4525f39eff1",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01aa56a4-a93b-430a-85c1-35a41620d84c",
+              "name": "resposnse",
+              "value": "=Aqui está o link de pagamento e finalização da inscrição no evento, por favor envie ao cliente  {{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3072,
+        1344
+      ],
+      "id": "12b9611b-9682-4605-a837-69a74585e04d",
+      "name": "Edit Fields5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v23.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAALcGEVoRx4BQZC6OcA5g83ZBiiEHiBpZA7HD4J3VsCvsHK9AJVlKObUZBMYGwEMI7QXYjtjGZBvmaBFIUwbNZBomlDR2Sy5J6mqZBDQvUDs9pMl2wisEVWb9MBZCfNNupkCQ5S8DiDaoPiM2FAAsWjuAFm3lI9BF25y38XeXw67jRqYlnCTn2CeBblRRoM7avgwrZCP4DjBZAAG2tT6dhL1q4avufJUPjfSotRuXIEeLBawsbxpb8yRYP1vKQi5lEDe9oJbeduWyZBDguaFXdayuOkH00ZD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"5511999999999\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"order_details\",\n    \"body\": {\n      \"text\": \"Detalhes do seu pedido\"\n    },\n    \"action\": {\n      \"name\": \"review_and_pay\",\n      \"parameters\": {\n        \"reference_id\": \"pedido-123\",\n        \"type\": \"digital-goods\",\n        \"payment_type\": \"br\",\n        \"payment_settings\": [\n          {\n            \"type\": \"pix_dynamic_code\",\n            \"pix_dynamic_code\": {\n              \"code\": \"00020126580014BR.GOV.BCB.PIX0136...6304ABCD\",\n              \"merchant_name\": \"Minha Empresa LTDA\",\n              \"key\": \"12345678000199\",\n              \"key_type\": \"CNPJ\"\n            }\n          }\n        ],\n        \"currency\": \"BRL\",\n        \"total_amount\": {\n          \"value\": 1000,\n          \"offset\": 100\n        },\n        \"order\": {\n          \"status\": \"pending\",\n          \"items\": [\n            {\n              \"retailer_id\": \"sku-1\",\n              \"name\": \"Produto Exemplo\",\n              \"amount\": {\n                \"value\": 1000,\n                \"offset\": 100\n              },\n              \"quantity\": 1\n            }\n          ],\n          \"subtotal\": {\n            \"value\": 1000,\n            \"offset\": 100\n          }\n        }\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -928,
+        1504
+      ],
+      "id": "fa42ed00-dd54-462d-932a-06a67e49120e",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://demo.api.teste.itarget.com.br/api/subscription/persons/subscribe",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row').item.json.access_token }}"
+            },
+            {
+              "name": "token",
+              "value": "MTQ="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"paymentPlanId\": [\n    {{ $('Get a row1').item.json.full_payload.paymentPlan.id }}\n  ],\n  \"registrationAnnuityIds\": [{{ $json.subscriptionIds }}],\n  \"originInscription\": 5\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1744,
+        -512
+      ],
+      "id": "25eec0eb-8e0e-4129-84e3-195a53652a48",
+      "name": "HTTP Request8",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8aadb81-56c5-4e0a-bc40-a913c6450925",
+              "name": "url",
+              "value": "={{ $('HTTP Request8').item.json.data[0].cartUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        -256
+      ],
+      "id": "bc2663f6-cbf1-4659-9b6a-760cdd6ff536",
+      "name": "Edit Fields7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01aa56a4-a93b-430a-85c1-35a41620d84c",
+              "name": "resposnse",
+              "value": "=Aqui está o link de pagamento e finalização da inscrição no evento, por favor envie ao cliente  {{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "cb4452cd-1457-40ce-9343-7c2be9c4f6ac",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        -256
+      ],
+      "id": "d85e73a8-879e-465e-b70e-02bcbd4ee5ca",
+      "name": "Edit Fields14"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-full-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row1').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "person_id",
+              "value": "={{ $('Get a row').item.json.person_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2896,
+        -48
+      ],
+      "id": "9979ad94-89b0-4d89-9ee4-107b66618b18",
+      "name": "HTTP Request9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAHECpoOuy8BQ8Y3s2ZCiQne5DOhBiJO0bCL62bZATiDh7kxDIwW73bU82h6jDnsZBAF9AZAEO7xiTpxHjkD8wMNiZAVrmGMMVUHJDkLPQ3BrrG6u9mwrIJDcMvTpTdY1Q6b9Ui4sHMLaCtXUfdsAMlcIOow8SgPrXt06pPy1alxEx9JoZA0gQg2d6ViDjUtQd"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2656,
+        -48
+      ],
+      "id": "7354f4ad-fb64-4172-928d-de48c296c255",
+      "name": "envia-pix"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://demo.api.teste.itarget.com.br/api/payments/pix/process",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountReceiveIds\": [\n   {{ $('HTTP Request1').item.json.data[0].accountReceive[0].id }}\n  ],\n  \"gatewayId\": {{ $json.gatewayIdPix }},\n  \"typeOrigin\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1760,
+        -48
+      ],
+      "id": "598b35da-2871-4936-9266-7efcede367d4",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "url": "https://demo.api.teste.itarget.com.br/api/subscription/payments/methods",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "costCenterId",
+              "value": "={{ $('Get a row1').item.json.cost_center_id }}"
+            },
+            {
+              "name": "accountReceiveIds[]",
+              "value": "={{ $json.data[0].accountReceive[0].id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1248,
+        128
+      ],
+      "id": "bce48301-ac98-4621-8db1-3da1357abc5d",
+      "name": "HTTP Request10"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4728f7d-8058-401a-8e1c-a312587677b3",
+              "name": "name",
+              "value": "={{ $('Get a row').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ae5b230f-fade-4e42-9cf9-e81f02a2215a",
+              "name": "phone",
+              "value": "={{ $('Get a row').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "72f36860-4efe-401b-a40c-bbadc5d6308b",
+              "name": "title_event",
+              "value": "={{ $('Limit').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d109b6c2-c274-4d80-89d7-01bbb23b5bad",
+              "name": "event_amount",
+              "value": "={{ $('Limit').item.json.associated_amount }}",
+              "type": "number"
+            },
+            {
+              "id": "ccb78025-3207-4e5a-bea4-2687d3a2f2dc",
+              "name": "pending_membership_Details",
+              "value": "={{ $('Code in JavaScript1').item.json.feeDetails }}",
+              "type": "array"
+            },
+            {
+              "id": "dc350cc7-fd14-4edd-b4a0-2750493ff4a9",
+              "name": "merchant_name",
+              "value": "Itarget Demo",
+              "type": "string"
+            },
+            {
+              "id": "93bef9f8-0bb0-44bd-9bcc-f22a5eff42f3",
+              "name": "qrCode_image",
+              "value": "={{ $json.publicUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "abb75d79-e338-4273-8c41-f3626d1fdaa0",
+              "name": "pixCopyPaste",
+              "value": "={{ $('HTTP Request7').item.json.data.pixCopyPaste }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2192,
+        -48
+      ],
+      "id": "6d4ceed3-ce65-47ed-b11b-f0038c0a08ff",
+      "name": "Edit Fields15"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-upload-base64",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": " eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpeGV5Z3prZ2Z3ZXRjaGp2cHZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU2MDc5NjMsImV4cCI6M  jA3MTE4Mzk2M30.gWKk7Q1L_9Ci4j1AF05Di_ST6ZMF2F5l6zvoyKh_VMc"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpeGV5Z3prZ2Z3ZXRjaGp2cHZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU2MDc5NjMsImV4cCI6M  jA3MTE4Mzk2M30.gWKk7Q1L_9Ci4j1AF05Di_ST6ZMF2F5l6zvoyKh_VMc"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "base64",
+              "value": "={{ $json.data.qrCode }}"
+            },
+            {
+              "name": "fileName",
+              "value": "=qr-code-{{ $json.data.tid }}"
+            },
+            {
+              "name": "pathPrefix",
+              "value": "itarget"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1968,
+        -48
+      ],
+      "id": "acfe4a88-f401-4dcf-aaec-02a5bab55745",
+      "name": "HTTP Request11"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const pendingFees = Array.isArray(item.pending_membership_Details)\n    ? item.pending_membership_Details\n    : [];\n\n  const orderItems = [];\n\n  // 1. Evento\n  if (item.title_event && Number(item.event_amount || 0) > 0) {\n    orderItems.push({\n      retailer_id: 'item-1',\n      name: item.title_event,\n      amount: {\n        value: Math.round(Number(item.event_amount) * 100),\n        offset: 100,\n      },\n      quantity: 1,\n    });\n  }\n\n  // 2. Mensalidades pendentes\n  pendingFees.forEach((fee, index) => {\n    const amount = Math.round(Number(fee.amount || 0) * 100);\n\n    if (amount > 0) {\n      orderItems.push({\n        retailer_id: `item-${index + 2}`,\n        name: fee.description || `Pagamento ${index + 2}`,\n        amount: {\n          value: amount,\n          offset: 100,\n        },\n        quantity: 1,\n      });\n    }\n  });\n\n  // 3. Total\n  const totalAmountCents = orderItems.reduce((sum, current) => {\n    return sum + current.amount.value;\n  }, 0);\n\n  // 4. Body exato da Meta\n  const body = {\n    messaging_product: 'whatsapp',\n    recipient_type: 'individual',\n    to: item.phone,\n    type: 'interactive',\n    interactive: {\n      type: 'order_details',\n      body: {\n        text: 'Detalhes do seu pagamento',\n      },\n      action: {\n        name: 'review_and_pay',\n        parameters: {\n          reference_id: `itarget-${Date.now()}`,\n          type: 'digital-goods',\n          payment_type: 'br',\n          payment_settings: [\n            {\n              type: 'pix_dynamic_code',\n              pix_dynamic_code: {\n                code: item.pixCopyPaste,\n                merchant_name: item.merchant_name,\n                key: item.key || '123e4567-e12b-12d1-a456-426655440000',\n                key_type: item.key_type || 'EVP',\n              },\n            },\n          ],\n          currency: 'BRL',\n          total_amount: {\n            value: totalAmountCents,\n            offset: 100,\n          },\n          order: {\n            status: 'pending',\n            items: orderItems,\n            subtotal: {\n              value: totalAmountCents,\n              offset: 100,\n            },\n          },\n        },\n      },\n    },\n  };\n\n  return [\n    {\n      body,\n    },\n  ];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        -48
+      ],
+      "id": "2806d12f-727e-48d8-b8f1-7638e091db58",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAHECpoOuy8BQ8Y3s2ZCiQne5DOhBiJO0bCL62bZATiDh7kxDIwW73bU82h6jDnsZBAF9AZAEO7xiTpxHjkD8wMNiZAVrmGMMVUHJDkLPQ3BrrG6u9mwrIJDcMvTpTdY1Q6b9Ui4sHMLaCtXUfdsAMlcIOow8SgPrXt06pPy1alxEx9JoZA0gQg2d6ViDjUtQd"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2800,
+        1808
+      ],
+      "id": "e5bc4112-c1ff-4604-af38-52510baf4ed4",
+      "name": "envia-pix1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://demo.api.teste.itarget.com.br/api/payments/pix/process",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountReceiveIds\": [\n   {{ $('HTTP Request5').item.json.data[0].accountReceive[0].id }}\n  ],\n  \"gatewayId\": {{ $json.data[2].gatewayId }},\n  \"typeOrigin\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1936,
+        1808
+      ],
+      "id": "cab72be3-d127-4452-ae96-4f9091b5586b",
+      "name": "HTTP Request12"
+    },
+    {
+      "parameters": {
+        "url": "https://demo.api.teste.itarget.com.br/api/subscription/payments/methods",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "costCenterId",
+              "value": "={{ $('Get a row3').item.json.cost_center_id }}"
+            },
+            {
+              "name": "accountReceiveIds[]",
+              "value": "={{ $json.data[0].accountReceive[0].id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1232,
+        2096
+      ],
+      "id": "849b8ba1-0cb0-48b9-a087-17e98c17990a",
+      "name": "HTTP Request13"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4728f7d-8058-401a-8e1c-a312587677b3",
+              "name": "name",
+              "value": "={{ $('Get a row2').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ae5b230f-fade-4e42-9cf9-e81f02a2215a",
+              "name": "phone",
+              "value": "={{ $('Get a row2').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "72f36860-4efe-401b-a40c-bbadc5d6308b",
+              "name": "title_event",
+              "value": "={{ $('Limit1').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d109b6c2-c274-4d80-89d7-01bbb23b5bad",
+              "name": "event_amount",
+              "value": "={{ $('Limit1').item.json.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "dc350cc7-fd14-4edd-b4a0-2750493ff4a9",
+              "name": "merchant_name",
+              "value": "Itarget Demo",
+              "type": "string"
+            },
+            {
+              "id": "93bef9f8-0bb0-44bd-9bcc-f22a5eff42f3",
+              "name": "qrCode_image",
+              "value": "={{ $json.publicUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "abb75d79-e338-4273-8c41-f3626d1fdaa0",
+              "name": "pixCopyPaste",
+              "value": "={{ $('HTTP Request12').item.json.data.pixCopyPaste }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2400,
+        1808
+      ],
+      "id": "a2ad5bc2-cc5c-4535-9858-b64d734e91f2",
+      "name": "Edit Fields16"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-upload-base64",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": " eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpeGV5Z3prZ2Z3ZXRjaGp2cHZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU2MDc5NjMsImV4cCI6M  jA3MTE4Mzk2M30.gWKk7Q1L_9Ci4j1AF05Di_ST6ZMF2F5l6zvoyKh_VMc"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpeGV5Z3prZ2Z3ZXRjaGp2cHZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU2MDc5NjMsImV4cCI6M  jA3MTE4Mzk2M30.gWKk7Q1L_9Ci4j1AF05Di_ST6ZMF2F5l6zvoyKh_VMc"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "base64",
+              "value": "={{ $json.data.qrCode }}"
+            },
+            {
+              "name": "fileName",
+              "value": "=qr-code-{{ $json.data.tid }}"
+            },
+            {
+              "name": "pathPrefix",
+              "value": "itarget"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2176,
+        1808
+      ],
+      "id": "7e2075dc-9d47-4c1f-988b-de35868e0d00",
+      "name": "HTTP Request14"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const eventAmountCents = Math.round(Number(item.event_amount || 0) * 100);\n\n  const body = {\n    messaging_product: 'whatsapp',\n    recipient_type: 'individual',\n    to: item.phone,\n    type: 'interactive',\n    interactive: {\n      type: 'order_details',\n      body: {\n        text: 'Detalhes do seu pagamento',\n      },\n      action: {\n        name: 'review_and_pay',\n        parameters: {\n          reference_id: `itarget-${Date.now()}`,\n          type: 'digital-goods',\n          payment_type: 'br',\n          payment_settings: [\n            {\n              type: 'pix_dynamic_code',\n              pix_dynamic_code: {\n                code: item.pixCopyPaste,\n                merchant_name: item.merchant_name,\n                key: item.key || '123e4567-e12b-12d1-a456-426655440000',\n                key_type: item.key_type || 'EVP',\n              },\n            },\n          ],\n          currency: 'BRL',\n          total_amount: {\n            value: eventAmountCents,\n            offset: 100,\n          },\n          order: {\n            status: 'pending',\n            items: [\n              {\n                retailer_id: 'item-1',\n                name: item.title_event || 'Pagamento',\n                amount: {\n                  value: eventAmountCents,\n                  offset: 100,\n                },\n                quantity: 1,\n              },\n            ],\n            subtotal: {\n              value: eventAmountCents,\n              offset: 100,\n            },\n          },\n        },\n      },\n    },\n  };\n\n  return [\n    {\n      body,\n    },\n  ];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2624,
+        1808
+      ],
+      "id": "79dbdb20-f357-46b0-ad42-1c13a0efd004",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const methods = Array.isArray(item.data) ? item.data : [];\n\n  const pix = methods.find(method => method.type === 'pix');\n\n  return [{\n    gatewayIdPix: pix?.gatewayId ?? null,\n  }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1728,
+        1808
+      ],
+      "id": "7abbd352-ba4a-4135-9eec-33818bbe64b9",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Edit Fields').item.json.pagamento }}",
+                    "rightValue": "pix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "96350aa7-7913-4497-8982-a68fa8ada9a7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ed99e4e8-5601-4836-83d2-c567739a7a0f",
+                    "leftValue": "={{ $('Edit Fields').item.json.pagamento }}",
+                    "rightValue": "boleto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "boleto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1440,
+        2096
+      ],
+      "id": "2e77776d-ae41-46ce-b75e-c75eba054883",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-full-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "person_id",
+              "value": "={{ $('Get a row2').item.json.person_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3488,
+        2112
+      ],
+      "id": "0e09433e-8ed0-4c88-ad40-547a1de93ad2",
+      "name": "HTTP Request15"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://demo.api.teste.itarget.com.br/api/payments/bank/process",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountReceiveIds\": [\n   {{ $('HTTP Request5').item.json.data[0].accountReceive[0].id }}\n  ],\n  \"gatewayId\": {{ $json.gatewayIdBoleto }},\n  \"typeOrigin\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1936,
+        2112
+      ],
+      "id": "94ceef1e-f5c5-4c1f-9f86-cdb14dadd613",
+      "name": "HTTP Request16"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4728f7d-8058-401a-8e1c-a312587677b3",
+              "name": "name",
+              "value": "={{ $('Get a row2').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ae5b230f-fade-4e42-9cf9-e81f02a2215a",
+              "name": "phone",
+              "value": "={{ $('Get a row2').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "72f36860-4efe-401b-a40c-bbadc5d6308b",
+              "name": "title_event",
+              "value": "={{ $('Limit1').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d109b6c2-c274-4d80-89d7-01bbb23b5bad",
+              "name": "event_amount",
+              "value": "={{ $('Limit1').item.json.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "dc350cc7-fd14-4edd-b4a0-2750493ff4a9",
+              "name": "merchant_name",
+              "value": "Itarget Demo",
+              "type": "string"
+            },
+            {
+              "id": "93bef9f8-0bb0-44bd-9bcc-f22a5eff42f3",
+              "name": "boleto_url",
+              "value": "={{ $item(\"0\").$node[\"HTTP Request18\"].json[\"data\"][\"link\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "abb75d79-e338-4273-8c41-f3626d1fdaa0",
+              "name": "digitable_line",
+              "value": "={{ $('HTTP Request16').item.json.data.gatewayResponse.charges[0].last_transaction.gateway_response_fields.typeable_barcode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2432,
+        2112
+      ],
+      "id": "ca3d717a-85ee-452b-be4b-768ba0f0e529",
+      "name": "Edit Fields17"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const eventAmountCents = Math.round(Number(item.event_amount || 0) * 100);\n\n  const boletoLineBody = {\n    messaging_product: 'whatsapp',\n    recipient_type: 'individual',\n    to: item.phone,\n    type: 'interactive',\n    interactive: {\n      type: 'order_details',\n      body: {\n        text: 'Detalhes do seu pagamento',\n      },\n      action: {\n        name: 'review_and_pay',\n        parameters: {\n          reference_id: `itarget-boleto-${Date.now()}`,\n          type: 'digital-goods',\n          payment_type: 'br',\n          payment_settings: [\n            {\n              type: 'boleto',\n              boleto: {\n                digitable_line: item.digitable_line,\n              },\n            },\n          ],\n          currency: 'BRL',\n          total_amount: {\n            value: eventAmountCents,\n            offset: 100,\n          },\n          order: {\n            status: 'pending',\n            tax: {\n              value: 0,\n              offset: 100,\n              description: 'boleto',\n            },\n            items: [\n              {\n                retailer_id: 'item-1',\n                name: item.title_event || 'Pagamento',\n                amount: {\n                  value: eventAmountCents,\n                  offset: 100,\n                },\n                quantity: 1,\n              },\n            ],\n            subtotal: {\n              value: eventAmountCents,\n              offset: 100,\n            },\n          },\n        },\n      },\n    },\n  };\n\n  const boletoFileBody = {\n    messaging_product: 'whatsapp',\n    to: item.phone,\n    type: 'document',\n    document: {\n      link: item.boleto_url,\n      caption: 'Segue seu boleto em PDF.',\n      filename: 'boleto.pdf',\n    },\n  };\n\n  return [\n    {\n      boletoLineBody,\n      boletoFileBody,\n    },\n  ];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2672,
+        2112
+      ],
+      "id": "8673efaa-abd0-4eb8-8970-12743b735957",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const methods = Array.isArray(item.data) ? item.data : [];\n\n  const boleto = methods.find(method => method.type === 'bankPayment');\n\n  return [{\n    gatewayIdBoleto: boleto?.gatewayId ?? null,\n  }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1728,
+        2112
+      ],
+      "id": "6855fc73-90be-47bb-b054-2c51bb9bfed5",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2144,
+        2112
+      ],
+      "id": "7abba66c-5a31-4659-b2db-2ca21962d278",
+      "name": "HTTP Request18"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAHECpoOuy8BQ8Y3s2ZCiQne5DOhBiJO0bCL62bZATiDh7kxDIwW73bU82h6jDnsZBAF9AZAEO7xiTpxHjkD8wMNiZAVrmGMMVUHJDkLPQ3BrrG6u9mwrIJDcMvTpTdY1Q6b9Ui4sHMLaCtXUfdsAMlcIOow8SgPrXt06pPy1alxEx9JoZA0gQg2d6ViDjUtQd"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.boletoFileBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2944,
+        2112
+      ],
+      "id": "2156170d-0e1c-4084-91ac-dbcc611250c9",
+      "name": "envia arquivo"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAHECpoOuy8BQ8Y3s2ZCiQne5DOhBiJO0bCL62bZATiDh7kxDIwW73bU82h6jDnsZBAF9AZAEO7xiTpxHjkD8wMNiZAVrmGMMVUHJDkLPQ3BrrG6u9mwrIJDcMvTpTdY1Q6b9Ui4sHMLaCtXUfdsAMlcIOow8SgPrXt06pPy1alxEx9JoZA0gQg2d6ViDjUtQd"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Code in JavaScript5').item.json.boletoLineBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3232,
+        2112
+      ],
+      "id": "e6f07b20-4e46-40ef-80a6-10cbf07e8012",
+      "name": "envia linha digitavel"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Edit Fields').item.json.pagamento }}",
+                    "rightValue": "pix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "96350aa7-7913-4497-8982-a68fa8ada9a7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ed99e4e8-5601-4836-83d2-c567739a7a0f",
+                    "leftValue": "={{ $('Edit Fields').item.json.pagamento }}",
+                    "rightValue": "boleto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "boleto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1408,
+        144
+      ],
+      "id": "f88a689b-d548-4d20-92e8-603a53e61b03",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://iixeygzkgfwetchjvpvo.supabase.co/functions/v1/itarget-full-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "person_id",
+              "value": "={{ $('Get a row2').item.json.person_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3568,
+        192
+      ],
+      "id": "a3de192f-805d-47f0-945e-88f1ad783983",
+      "name": "HTTP Request17"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://demo.api.teste.itarget.com.br/api/payments/bank/process",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row2').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountReceiveIds\": [\n   {{ $('HTTP Request5').item.json.data[0].accountReceive[0].id }}\n  ],\n  \"gatewayId\": {{ $json.gatewayIdBoleto }},\n  \"typeOrigin\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2016,
+        192
+      ],
+      "id": "c73acb07-3313-4e96-a0c0-82fa175a40db",
+      "name": "HTTP Request19"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4728f7d-8058-401a-8e1c-a312587677b3",
+              "name": "name",
+              "value": "={{ $('Get a row2').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ae5b230f-fade-4e42-9cf9-e81f02a2215a",
+              "name": "phone",
+              "value": "={{ $('Get a row2').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "72f36860-4efe-401b-a40c-bbadc5d6308b",
+              "name": "title_event",
+              "value": "={{ $('Limit1').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d109b6c2-c274-4d80-89d7-01bbb23b5bad",
+              "name": "event_amount",
+              "value": "={{ $('Limit1').item.json.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "dc350cc7-fd14-4edd-b4a0-2750493ff4a9",
+              "name": "merchant_name",
+              "value": "Itarget Demo",
+              "type": "string"
+            },
+            {
+              "id": "93bef9f8-0bb0-44bd-9bcc-f22a5eff42f3",
+              "name": "boleto_url",
+              "value": "={{ $item(\"0\").$node[\"HTTP Request20\"].json[\"data\"][\"link\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "abb75d79-e338-4273-8c41-f3626d1fdaa0",
+              "name": "digitable_line",
+              "value": "={{ $('HTTP Request19').item.json.data.gatewayResponse.charges[0].last_transaction.gateway_response_fields.typeable_barcode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2512,
+        192
+      ],
+      "id": "f4f8e66d-a640-4a2c-94f7-b8cee897d1d5",
+      "name": "Edit Fields18"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const eventAmountCents = Math.round(Number(item.event_amount || 0) * 100);\n\n  const boletoLineBody = {\n    messaging_product: 'whatsapp',\n    recipient_type: 'individual',\n    to: item.phone,\n    type: 'interactive',\n    interactive: {\n      type: 'order_details',\n      body: {\n        text: 'Detalhes do seu pagamento',\n      },\n      action: {\n        name: 'review_and_pay',\n        parameters: {\n          reference_id: `itarget-boleto-${Date.now()}`,\n          type: 'digital-goods',\n          payment_type: 'br',\n          payment_settings: [\n            {\n              type: 'boleto',\n              boleto: {\n                digitable_line: item.digitable_line,\n              },\n            },\n          ],\n          currency: 'BRL',\n          total_amount: {\n            value: eventAmountCents,\n            offset: 100,\n          },\n          order: {\n            status: 'pending',\n            tax: {\n              value: 0,\n              offset: 100,\n              description: 'boleto',\n            },\n            items: [\n              {\n                retailer_id: 'item-1',\n                name: item.title_event || 'Pagamento',\n                amount: {\n                  value: eventAmountCents,\n                  offset: 100,\n                },\n                quantity: 1,\n              },\n            ],\n            subtotal: {\n              value: eventAmountCents,\n              offset: 100,\n            },\n          },\n        },\n      },\n    },\n  };\n\n  const boletoFileBody = {\n    messaging_product: 'whatsapp',\n    to: item.phone,\n    type: 'document',\n    document: {\n      link: item.boleto_url,\n      caption: 'Segue seu boleto em PDF.',\n      filename: 'boleto.pdf',\n    },\n  };\n\n  return [\n    {\n      boletoLineBody,\n      boletoFileBody,\n    },\n  ];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        192
+      ],
+      "id": "f3220313-e3ca-49b0-bb11-3fb13b073af5",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const methods = Array.isArray(item.data) ? item.data : [];\n\n  const boleto = methods.find(method => method.type === 'bankPayment');\n\n  return [{\n    gatewayIdBoleto: boleto?.gatewayId ?? null,\n  }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        192
+      ],
+      "id": "8b3065b5-1fe8-4263-aac0-9ad2bd739b30",
+      "name": "Code in JavaScript8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2224,
+        192
+      ],
+      "id": "24f87928-00b2-4c7b-99f9-140235a66a45",
+      "name": "HTTP Request20"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAHECpoOuy8BQ8Y3s2ZCiQne5DOhBiJO0bCL62bZATiDh7kxDIwW73bU82h6jDnsZBAF9AZAEO7xiTpxHjkD8wMNiZAVrmGMMVUHJDkLPQ3BrrG6u9mwrIJDcMvTpTdY1Q6b9Ui4sHMLaCtXUfdsAMlcIOow8SgPrXt06pPy1alxEx9JoZA0gQg2d6ViDjUtQd"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.boletoFileBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3024,
+        192
+      ],
+      "id": "62f98446-db89-46cb-a8e1-c10ed19e95ae",
+      "name": "envia arquivo1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v22.0/910621592123781/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAHECpoOuy8BQ8Y3s2ZCiQne5DOhBiJO0bCL62bZATiDh7kxDIwW73bU82h6jDnsZBAF9AZAEO7xiTpxHjkD8wMNiZAVrmGMMVUHJDkLPQ3BrrG6u9mwrIJDcMvTpTdY1Q6b9Ui4sHMLaCtXUfdsAMlcIOow8SgPrXt06pPy1alxEx9JoZA0gQg2d6ViDjUtQd"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Code in JavaScript7').item.json.boletoLineBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3312,
+        192
+      ],
+      "id": "2071055a-46f6-48d2-9128-76167f304a4c",
+      "name": "envia linha digitavel1"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = $input.first().json;\n\n  const methods = Array.isArray(item.data) ? item.data : [];\n\n  const pix = methods.find(method => method.type === 'pix');\n\n  return [{\n    gatewayIdPix: pix?.gatewayId ?? null,\n  }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        -48
+      ],
+      "id": "4b09e53f-2e21-4983-9fd2-52d5233f551c",
+      "name": "Code in JavaScript9"
+    }
+  ],
+  "pinData": {
+    "HTTP Request2": [
+      {
+        "json": {
+          "success": true,
+          "data": {
+            "events_count": 27,
+            "subscriptions_updated": 6,
+            "subscriptions_total": 6,
+            "last_sync": "2026-03-06T15:00:46.767Z",
+            "duration_ms": 5669
+          }
+        }
+      }
+    ],
+    "HTTP Request5": [
+      {
+        "json": {
+          "data": [
+            {
+              "personId": 15141,
+              "paymentPlanId": 1313,
+              "associationId": 3725,
+              "status": 1,
+              "originInscription": 5,
+              "id": 31855,
+              "accountReceive": [
+                {
+                  "id": 38087,
+                  "accountReceiveIdInBase64": "MzgwODc=",
+                  "dueDate": "10/06/2026",
+                  "amount": 100,
+                  "status": 1,
+                  "costCenterId": 10
+                }
+              ],
+              "cartUrl": "https://demo.hub.teste.itarget.com.br/offer/login?hash=151412bf197d50aa4b97faac51f8d4a259f317764ccc5&redirect=L2NhcnRDaGVja291dD9pdGVtcz1Nemd3T0RjPQ=="
+            }
+          ]
+        }
+      }
+    ],
+    "Edit Fields16": [
+      {
+        "json": {
+          "name": "BRUNO GUERRA PARENTE FALCÃO",
+          "phone": "558597481913",
+          "title_event": "IMPLANTAÇÃO DE SUCESSO DO ICASE PARA ENTIDADES",
+          "event_amount": 200,
+          "merchant_name": "Itarget Demo",
+          "qrCode_image": "https://iixeygzkgfwetchjvpvo.supabase.co/storage/v1/object/public/itarget-qr-codes/itarget/1772823537175-qr-code-19920132.svg",
+          "pixCopyPaste": "00020101021126950014BR.GOV.BCB.PIX2573spi.dev.cloud.itau.com.br/documentos/198e49c5-2330-4ad7-9d0b-967c7b5371225204000053039865802BR5923PMD Gotham NegA cios ME6009SAO PAULO62410503***50300017BR.GOV.BCB.BRCODE01051.0.063040866"
+        }
+      }
+    ],
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": {
+            "Forma_de_pagamento": "pix",
+            "pagarcomanuidades": "sim",
+            "id": "753"
+          },
+          "telefone": "558597481913",
+          "person_id": "15141"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "Get a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row1": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request13",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields8": {
+      "main": [
+        [
+          {
+            "node": "Update a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields9": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields11": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields13": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row2": {
+      "main": [
+        [
+          {
+            "node": "Get a row3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row3": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request8": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields7": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request9": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request10": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request11": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields15": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "envia-pix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia-pix": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request12": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request13": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields16": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request14": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "envia-pix1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia-pix1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request16": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request18",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields17": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "envia arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request18": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia arquivo": {
+      "main": [
+        [
+          {
+            "node": "envia linha digitavel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia linha digitavel": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request19": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields18": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "envia arquivo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript8": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request19",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request20": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields18",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia arquivo1": {
+      "main": [
+        [
+          {
+            "node": "envia linha digitavel1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "envia linha digitavel1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript9": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2bd8a50e-737f-45c8-99a9-45f149f9bd76",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "751566cc932306642686734fd2abbe1ef4f93d449a3aa9e767c8b34ff0142d00"
+  },
+  "id": "pdLN466skjcJDFnn",
+  "tags": []
+}

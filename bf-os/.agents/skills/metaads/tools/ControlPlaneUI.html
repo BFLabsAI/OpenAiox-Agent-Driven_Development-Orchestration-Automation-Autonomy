@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meta Ads Control Plane</title>
+  <style>
+    :root {
+      --bg0: #071019;
+      --bg1: #0d1a26;
+      --panel: #102231;
+      --panel-strong: #0b1a28;
+      --line: #1f3a51;
+      --line-soft: #1a3146;
+      --text: #e8f1f7;
+      --muted: #8ea6ba;
+      --accent: #11b5e4;
+      --ok: #2ec27e;
+      --warn: #ffb020;
+      --danger: #ef5350;
+      --info: #66cfff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 450px at -5% -10%, #1a4a6a44, transparent),
+        radial-gradient(850px 420px at 102% -8%, #0a9ac044, transparent),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 16px 26px;
+    }
+
+    .header {
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, #102535 20%, #0b1c2a 85%);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 8px 28px #00000044;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.01em;
+      font-weight: 650;
+    }
+
+    .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-row {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .status-box {
+      border: 1px solid var(--line-soft);
+      background: #0d1c2b;
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-height: 56px;
+    }
+
+    .status-box strong {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px #ffffff10;
+    }
+
+    .ok .dot { background: var(--ok); }
+    .warn .dot { background: var(--warn); }
+    .danger .dot { background: var(--danger); }
+    .info .dot { background: var(--info); }
+
+    .layout {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--panel), var(--panel-strong));
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 22px #0000002f;
+    }
+
+    .stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 650;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, textarea, button, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0b1724;
+      color: var(--text);
+      padding: 9px 10px;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+    input[type="checkbox"] { width: auto; accent-color: #1fb0dc; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #12314a, #0f2639);
+      transition: border-color 120ms ease, transform 120ms ease;
+      font-weight: 560;
+    }
+
+    button:hover {
+      border-color: #3e6686;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .secondary { background: linear-gradient(180deg, #10202f, #0d1a28); }
+    .warn-btn { background: linear-gradient(180deg, #4f3a13, #37280d); border-color: #74531b; }
+    .danger-btn { background: linear-gradient(180deg, #4a1f21, #311416); border-color: #6a2629; }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .main-section {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #102130, #0c1b28);
+      border-radius: 12px;
+      padding: 11px;
+    }
+
+    .main-section h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 620;
+      letter-spacing: 0.01em;
+    }
+
+    .caption {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .output {
+      border: 1px solid var(--line);
+      background: #08111b;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .table-wrap {
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: auto;
+      max-height: 320px;
+      background: #08111b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #173043;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #0b1724;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      z-index: 1;
+    }
+
+    .chat-log {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #08111b;
+      padding: 10px;
+      min-height: 140px;
+      max-height: 280px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+    }
+
+    .chat-msg {
+      border: 1px solid #173043;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      background: #0c1a27;
+    }
+
+    .chat-msg b {
+      color: var(--info);
+      font-weight: 650;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      max-height: 62vh;
+      overflow: auto;
+    }
+
+    .mini {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .status-row { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .row, .row3 { grid-template-columns: 1fr; }
+      .status-row { grid-template-columns: 1fr; }
+      h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Meta Ads Control Plane</h1>
+      <div class="sub">
+        <span>Production operations console with DB-first actions and API fallback.</span>
+        <span class="chip warn" id="liveMode"><span class="dot"></span>Safe Mode Disabled</span>
+      </div>
+      <div class="status-row">
+        <div class="status-box">
+          <strong>Health</strong>
+          <span class="chip warn" id="healthChip"><span class="dot"></span>Unknown</span>
+        </div>
+        <div class="status-box">
+          <strong>Policy</strong>
+          <span class="chip warn" id="policyChip"><span class="dot"></span>Unchecked</span>
+        </div>
+        <div class="status-box">
+          <strong>Session</strong>
+          <span class="chip warn" id="sessionChip"><span class="dot"></span>No Session</span>
+        </div>
+        <div class="status-box">
+          <strong>Alerts</strong>
+          <span class="chip info" id="alertsChip"><span class="dot"></span>No scan yet</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="stack">
+        <div class="panel">
+          <p class="section-title">Entity & Account Context</p>
+          <label>Ad Account ID</label>
+          <input id="accountId" placeholder="act_123..." />
+          <label style="margin-top:8px;">Select Account</label>
+          <select id="accountSelect">
+            <option value="">Choose an account...</option>
+          </select>
+          <div class="row">
+            <button onclick="seedAccounts()">Seed DB + Refresh Accounts</button>
+            <button class="secondary" onclick="loadWorkspace()">Load Selected Workspace</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="changeAccountsPage(-1)">Prev Accounts</button>
+            <button class="secondary" onclick="changeAccountsPage(1)">Next Accounts</button>
+          </div>
+          <div class="mini" id="accountsPageMeta">Accounts page 1</div>
+          <div class="table-wrap" style="max-height:180px;">
+            <table>
+              <thead>
+                <tr><th>Account</th><th>ID</th></tr>
+              </thead>
+              <tbody id="accountRows">
+                <tr><td colspan="2">No data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mini" id="accountMeta">No account loaded.</div>
+
+          <div class="row">
+            <div>
+              <label>Days (reports)</label>
+              <input id="days" type="number" min="1" max="90" value="7" />
+            </div>
+            <div>
+              <label>Role Header</label>
+              <input id="role" value="admin" placeholder="viewer|operator|admin" />
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="secondary" onclick="run('GET','/entities/ad-accounts')">List Accounts</button>
+            <button class="secondary" onclick="run('GET','/entities/pages')">List Pages</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="run('GET','/entities/pixels?account_id='+enc(account()))">Pixels</button>
+            <button class="secondary" onclick="run('GET','/entities/creatives?account_id='+enc(account()))">Creatives</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="run('GET','/campaigns?source=db&account_id='+enc(account()))">Campaigns DB</button>
+            <button class="secondary" onclick="run('GET','/campaigns?source=api&account_id='+enc(account()))">Campaigns API</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="section-title">Auth Key & Session Management</p>
+          <label>API Key (for protected POST)</label>
+          <input id="apiKey" type="password" placeholder="CONTROL_PLANE_API_KEY" />
+
+          <label style="margin-top:8px;">Session Token</label>
+          <input id="sessionToken" placeholder="sess_..." />
+
+          <div class="row">
+            <button onclick="createSession()">Create Session (12h)</button>
+            <button class="secondary" onclick="run('GET','/auth/session/me')">Session Me</button>
+          </div>
+
+          <div class="mini">Key operations (admin):</div>
+          <label style="margin-top:8px;">Key Role</label>
+          <input id="keyRole" value="operator" placeholder="operator|admin" />
+          <label style="margin-top:8px;">Key Label</label>
+          <input id="keyLabel" placeholder="automation-bot" />
+          <label style="margin-top:8px;">Scope Accounts (comma-separated)</label>
+          <input id="keyScopes" placeholder="act_123,act_456" />
+          <label style="margin-top:8px;">Revoke Key ID</label>
+          <input id="revokeKeyId" placeholder="ak_..." />
+
+          <div class="row">
+            <button onclick="createKey()">Create Key</button>
+            <button class="secondary" onclick="run('GET','/auth/keys?include_revoked=true')">List Keys</button>
+          </div>
+          <div class="row">
+            <button class="danger-btn" onclick="revokeKey()">Revoke Key</button>
+            <button class="secondary" onclick="run('GET','/auth/keys')">List Active</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="section-title">Safety Guardrails</p>
+          <div class="inline">
+            <input id="safetyToggle" type="checkbox" />
+            <label for="safetyToggle" style="margin:0;">Require confirmation for high-impact actions</label>
+          </div>
+          <label style="margin-top:8px;">Confirmation text</label>
+          <input id="confirmText" placeholder="Type CONFIRM to allow pause/revoke/reject/approve" />
+          <div class="mini">High-impact actions are blocked unless guardrails pass.</div>
+
+          <label style="margin-top:10px;">Operator Command</label>
+          <input id="command" placeholder="list campaigns | summary 7 | generate report 7" />
+          <div class="row">
+            <button onclick="operator()">Run Command</button>
+            <button class="secondary" onclick="clearOut()">Clear Output</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="main-section">
+          <h3>Health</h3>
+          <div class="caption">Validate service state before running write actions.</div>
+          <div class="row3">
+            <button onclick="checkHealth()">/health</button>
+            <button onclick="checkPolicy()">/policy</button>
+            <button onclick="run('GET','/db/summary')">/db/summary</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Policy</h3>
+          <div class="caption">Inspect enforcement and action governance quickly.</div>
+          <div class="row">
+            <button class="secondary" onclick="checkPolicy()">Refresh Policy Snapshot</button>
+            <button class="secondary" onclick="run('GET','/health')">Cross-check Health</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Account Workspace</h3>
+          <div class="caption">Select one account, then manage campaigns, ad sets, and ads with live hierarchy data.</div>
+          <div class="row">
+            <button onclick="loadAccounts()">Refresh Accounts</button>
+            <button class="secondary" onclick="seedAccounts()">Seed + Refresh</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="loadWorkspace()">Reload Hierarchy</button>
+            <button class="secondary" onclick="clearCampaignFilter()">Clear Campaign Filter</button>
+          </div>
+          <div class="mini" id="workspaceCounts">Campaigns: 0 | Adsets: 0 | Ads: 0</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Status</th>
+                  <th>Objective</th>
+                  <th>ID</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="campaignRows">
+                <tr><td colspan="5">No data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="changeWorkspacePage('campaigns',-1)">Prev Campaigns</button>
+            <button class="secondary" onclick="changeWorkspacePage('campaigns',1)">Next Campaigns</button>
+          </div>
+          <div class="mini" id="campaignPageMeta">Campaigns page 1</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ad Set</th>
+                  <th>Campaign ID</th>
+                  <th>Status</th>
+                  <th>ID</th>
+                </tr>
+              </thead>
+              <tbody id="adsetRows">
+                <tr><td colspan="4">No data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="changeWorkspacePage('adsets',-1)">Prev Adsets</button>
+            <button class="secondary" onclick="changeWorkspacePage('adsets',1)">Next Adsets</button>
+          </div>
+          <div class="mini" id="adsetPageMeta">Adsets page 1</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ad</th>
+                  <th>Ad Set ID</th>
+                  <th>Status</th>
+                  <th>ID</th>
+                </tr>
+              </thead>
+              <tbody id="adRows">
+                <tr><td colspan="4">No data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="changeWorkspacePage('ads',-1)">Prev Ads</button>
+            <button class="secondary" onclick="changeWorkspacePage('ads',1)">Next Ads</button>
+          </div>
+          <div class="mini" id="adPageMeta">Ads page 1</div>
+        </div>
+
+        <div class="main-section">
+          <h3>Campaign + Creative Ops</h3>
+          <div class="caption">Operate campaigns and creative lifecycle with confirmation gates.</div>
+
+          <div class="row">
+            <button onclick="run('POST','/campaigns/sync?account_id='+enc(account()))">Sync Campaigns</button>
+            <button onclick="run('POST','/creatives/sync?account_id='+enc(account()))">Sync Creatives</button>
+          </div>
+
+          <label style="margin-top:8px;">Campaign ID (pause/resume)</label>
+          <input id="campaignId" placeholder="2385..." />
+          <div class="row">
+            <button class="warn-btn" onclick="pauseCampaign()">Pause Campaign</button>
+            <button class="secondary" onclick="resumeCampaign()">Resume Campaign</button>
+          </div>
+
+          <label style="margin-top:8px;">Creative Upload</label>
+          <input id="files" type="file" multiple />
+          <div class="row">
+            <button onclick="uploadCreatives()">Upload to Meta</button>
+            <button class="secondary" onclick="run('GET','/entities/creatives?account_id='+enc(account()))">Refresh Creative DB</button>
+          </div>
+
+          <label style="margin-top:8px;">Creative ID (review/approval)</label>
+          <input id="creativeId" placeholder="2385..." />
+          <label style="margin-top:8px;">Campaign ID (creative linkage)</label>
+          <input id="creativeCampaignId" placeholder="2385..." />
+          <div class="row3">
+            <button class="secondary" onclick="run('POST','/creatives/review',{creative_id: creative(), account_id: account()})">Mark Review</button>
+            <button class="warn-btn" onclick="approveCreative()">Approve</button>
+            <button class="danger-btn" onclick="rejectCreative()">Reject</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="run('POST','/operator/command',{command:'mark creative review '+creative(), account_id: account()})">Review via Command</button>
+            <button class="secondary" onclick="run('GET','/entities/creatives?account_id='+enc(account()))">Re-list Creatives</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="run('POST','/creatives/validate',{creative_id: creative(), account_id: account()})">Validate Creative</button>
+            <button class="secondary" onclick="run('GET','/creatives/lineage?creative_id='+enc(creative())+'&account_id='+enc(account()))">Creative Lineage</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="linkCreativeToCampaign()">Link Creative -> Campaign</button>
+            <button class="secondary" onclick="run('POST','/operator/command',{command:'link creative '+creative()+' campaign '+creativeCampaign(), account_id: account()})">Link via Command</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Metrics</h3>
+          <div class="caption">Summary, campaign performance, and report generation.</div>
+          <div class="row">
+            <button onclick="run('GET','/reports/summary?account_id='+enc(account())+'&days='+days())">Summary</button>
+            <button onclick="run('GET','/reports/campaigns?account_id='+enc(account())+'&days='+days())">Campaign Metrics</button>
+          </div>
+          <div class="row3">
+            <button onclick="run('POST','/reports/generate?account_id='+enc(account())+'&days='+days())">Generate MD</button>
+            <button onclick="run('POST','/reports/generate-scheduled?account_id='+enc(account()))">Generate Daily+Weekly</button>
+            <button class="secondary" onclick="run('POST','/operator/command',{command:'generate scheduled reports', account_id: account()})">Scheduled via Command</button>
+          </div>
+          <div class="row">
+            <button onclick="downloadCsv('/reports/campaigns/export?account_id='+enc(account())+'&days='+days(), 'campaigns-'+days()+'d.csv')">Export Campaign CSV</button>
+            <button class="secondary" onclick="run('POST','/operator/command',{command:'generate report '+days(), account_id: account()})">Generate via Command</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Alerts</h3>
+          <div class="caption">Fast scan of health/policy/log failures to reduce unsafe actions.</div>
+          <div class="row">
+            <button onclick="scanAlerts()">Run Alert Scan</button>
+            <button class="secondary" onclick="run('GET','/logs/actions?limit=50')">Latest Action Logs</button>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="run('POST','/sync?pixel_account_limit=10')">Sync Entities</button>
+            <button class="secondary" onclick="run('POST','/sync?skip_pages=true&skip_pixels=true')">Fast Sync</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Logs Export</h3>
+          <div class="caption">Download audit trails and inspect action logs with selected limits.</div>
+          <div class="row">
+            <div>
+              <label>Log Limit</label>
+              <input id="logLimit" type="number" min="1" max="5000" value="500" />
+            </div>
+            <div>
+              <label>Export Filename</label>
+              <input id="exportName" value="action-logs.csv" />
+            </div>
+          </div>
+          <div class="row">
+            <button onclick="run('GET','/logs/actions?limit='+logLimit())">View Logs</button>
+            <button onclick="downloadCsv('/logs/actions/export?limit='+logLimit(), exportName())">Export Logs CSV</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Chat Ops</h3>
+          <div class="caption">Chat with the operator layer in selected account context for insights and actions.</div>
+          <div class="inline">
+            <input id="terminalChatMode" type="checkbox" checked />
+            <label for="terminalChatMode" style="margin:0;">Terminal bridge mode (no API key in UI)</label>
+          </div>
+          <div class="row">
+            <div>
+              <label>Provider</label>
+              <select id="chatProvider">
+                <option value="codex">Codex</option>
+                <option value="claude">Claude</option>
+              </select>
+            </div>
+            <div>
+              <label>Model (optional)</label>
+              <input id="chatModel" placeholder="gpt-5 / claude-sonnet-4..." />
+            </div>
+          </div>
+          <div class="chat-log" id="chatLog">
+            <div class="chat-msg"><b>System:</b> Select an account, then ask for insights or commands.</div>
+          </div>
+          <div class="row">
+            <input id="chatInput" placeholder="e.g. summary 7 | list campaigns | sync campaigns" />
+            <button onclick="sendChat()">Send</button>
+          </div>
+          <div class="row3">
+            <button class="secondary" onclick="chatQuick('summary 7')">Summary 7d</button>
+            <button class="secondary" onclick="chatQuick('list campaigns')">List Campaigns</button>
+            <button class="secondary" onclick="chatQuick('sync campaigns')">Sync Campaigns</button>
+          </div>
+        </div>
+
+        <div class="main-section">
+          <h3>Output</h3>
+          <div class="caption">Latest response payload from the control plane.</div>
+          <div class="output"><pre id="out">Ready.</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const out = document.getElementById('out');
+    const appState = {
+      accounts: [],
+      workspace: { campaigns: [], adsets: [], ads: [] },
+      workspaceFull: { campaigns: [], adsets: [], ads: [] },
+      pagination: {
+        accounts: { limit: 25, offset: 0, total: 0, returned: 0 },
+        campaigns: { limit: 25, offset: 0, total: 0, returned: 0 },
+        adsets: { limit: 25, offset: 0, total: 0, returned: 0 },
+        ads: { limit: 25, offset: 0, total: 0, returned: 0 }
+      }
+    };
+
+    const enc = encodeURIComponent;
+    const account = () => document.getElementById('accountId').value.trim();
+    const days = () => parseInt(document.getElementById('days').value || '7', 10);
+    const role = () => (document.getElementById('role').value.trim() || 'viewer');
+    const campaign = () => document.getElementById('campaignId').value.trim();
+    const creative = () => document.getElementById('creativeId').value.trim();
+    const creativeCampaign = () => document.getElementById('creativeCampaignId').value.trim();
+    const apiKey = () => document.getElementById('apiKey').value.trim();
+    const sessionToken = () => document.getElementById('sessionToken').value.trim();
+    const keyRole = () => (document.getElementById('keyRole').value.trim() || 'operator');
+    const keyLabel = () => document.getElementById('keyLabel').value.trim();
+    const keyScopes = () => document.getElementById('keyScopes').value.trim();
+    const revokeKeyId = () => document.getElementById('revokeKeyId').value.trim();
+    const guardrailsEnabled = () => document.getElementById('safetyToggle').checked;
+    const confirmText = () => document.getElementById('confirmText').value.trim();
+    const logLimit = () => parseInt(document.getElementById('logLimit').value || '500', 10);
+    const exportName = () => (document.getElementById('exportName').value.trim() || 'action-logs.csv');
+    const chatProvider = () => (document.getElementById('chatProvider').value || 'codex');
+    const chatModel = () => document.getElementById('chatModel').value.trim();
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;');
+    }
+
+    function setAccount(id) {
+      document.getElementById('accountId').value = id || '';
+      document.getElementById('accountSelect').value = id || '';
+    }
+
+    function resetWorkspacePagination() {
+      appState.pagination.campaigns.offset = 0;
+      appState.pagination.adsets.offset = 0;
+      appState.pagination.ads.offset = 0;
+      renderPaginationMeta();
+    }
+
+    function show(v) {
+      out.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+    }
+
+    function clearOut() {
+      out.textContent = 'Cleared.';
+    }
+
+    function setChip(id, level, label) {
+      const el = document.getElementById(id);
+      el.className = 'chip ' + level;
+      el.innerHTML = '<span class="dot"></span>' + label;
+    }
+
+    function toLevel(value) {
+      const raw = String(value || '').toLowerCase();
+      if (!raw) return 'warn';
+      if (raw.includes('ok') || raw.includes('healthy') || raw.includes('pass')) return 'ok';
+      if (raw.includes('warn') || raw.includes('degrad')) return 'warn';
+      if (raw.includes('down') || raw.includes('fail') || raw.includes('error') || raw.includes('deny')) return 'danger';
+      return 'info';
+    }
+
+    function inferHealthLabel(json, ok) {
+      const status = json && (json.status || json.health || json.state || json.result);
+      if (status) return String(status);
+      return ok ? 'Healthy' : 'Degraded';
+    }
+
+    function inferPolicyLabel(json, ok) {
+      const status = json && (json.status || json.enforcement || json.mode || json.result);
+      if (status) return String(status);
+      return ok ? 'Loaded' : 'Unavailable';
+    }
+
+    function hasAccountGuard(path, body) {
+      if (path.includes('account_id=')) return true;
+      if (body && typeof body === 'object' && body.account_id) return true;
+      return false;
+    }
+
+    function requireGuardrails(reason) {
+      if (!guardrailsEnabled()) return true;
+      if (confirmText() !== 'CONFIRM') {
+        show('Guardrail blocked: type CONFIRM before running ' + reason + '.');
+        return false;
+      }
+      return true;
+    }
+
+    function headersForJson() {
+      const headers = {
+        'Content-Type': 'application/json',
+        'X-Operator-Role': role()
+      };
+      if (apiKey()) headers['Authorization'] = 'Bearer ' + apiKey();
+      if (sessionToken()) headers['X-Session-Token'] = sessionToken();
+      return headers;
+    }
+
+    function headersForBinary() {
+      const headers = { 'X-Operator-Role': role() };
+      if (apiKey()) headers['Authorization'] = 'Bearer ' + apiKey();
+      if (sessionToken()) headers['X-Session-Token'] = sessionToken();
+      return headers;
+    }
+
+    function renderAccountOptions(accounts) {
+      const sel = document.getElementById('accountSelect');
+      const previous = account();
+      const options = ['<option value="">Choose an account...</option>'];
+      for (const row of (accounts || [])) {
+        const id = String(row.id || '');
+        if (!id) continue;
+        const name = String(row.name || id);
+        options.push('<option value="' + esc(id) + '">' + esc(name + ' (' + id + ')') + '</option>');
+      }
+      sel.innerHTML = options.join('');
+      if (previous && accounts.some((a) => String(a.id) === previous)) {
+        sel.value = previous;
+      }
+    }
+
+    function renderAccountRows(rows) {
+      const body = document.getElementById('accountRows');
+      if (!rows || rows.length === 0) {
+        body.innerHTML = '<tr><td colspan="2">No accounts in this page</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map((r) => (
+        '<tr>' +
+          '<td><button class="secondary" style="padding:4px 8px;font-size:11px;" data-account-id="' + esc(r.id || '') + '" onclick="selectAccountFromTableBtn(event)">' + esc(r.name || r.id || '') + '</button></td>' +
+          '<td>' + esc(r.id || '') + '</td>' +
+        '</tr>'
+      )).join('');
+    }
+
+    function selectAccountFromTable(id) {
+      if (!id) return;
+      setAccount(id);
+      loadWorkspace();
+    }
+
+    function selectAccountFromTableBtn(ev) {
+      const el = ev && ev.currentTarget ? ev.currentTarget : null;
+      if (!el) return;
+      const id = String(el.getAttribute('data-account-id') || '');
+      if (id) selectAccountFromTable(id);
+    }
+
+    function renderPaginationMeta() {
+      const ap = appState.pagination.accounts;
+      const cp = appState.pagination.campaigns;
+      const sp = appState.pagination.adsets;
+      const dp = appState.pagination.ads;
+      const p = (x) => Math.floor((x.offset || 0) / (x.limit || 1)) + 1;
+      document.getElementById('accountsPageMeta').textContent =
+        'Accounts page ' + p(ap) + ' | showing ' + (ap.returned || 0) + ' of ' + (ap.total || 0);
+      document.getElementById('campaignPageMeta').textContent =
+        'Campaigns page ' + p(cp) + ' | showing ' + (cp.returned || 0) + ' of ' + (cp.total || 0);
+      document.getElementById('adsetPageMeta').textContent =
+        'Adsets page ' + p(sp) + ' | showing ' + (sp.returned || 0) + ' of ' + (sp.total || 0);
+      document.getElementById('adPageMeta').textContent =
+        'Ads page ' + p(dp) + ' | showing ' + (dp.returned || 0) + ' of ' + (dp.total || 0);
+    }
+
+    function renderWorkspaceTables(data) {
+      const campaigns = Array.isArray(data && data.campaigns) ? data.campaigns : [];
+      const adsets = Array.isArray(data && data.adsets) ? data.adsets : [];
+      const ads = Array.isArray(data && data.ads) ? data.ads : [];
+      appState.workspace = { campaigns, adsets, ads };
+
+      document.getElementById('workspaceCounts').textContent =
+        'Campaigns: ' + campaigns.length + ' | Adsets: ' + adsets.length + ' | Ads: ' + ads.length;
+
+      const campRows = campaigns.length
+        ? campaigns.slice(0, 500).map((c) => (
+          '<tr>' +
+            '<td>' + esc(c.name || '') + '</td>' +
+            '<td>' + esc(c.effective_status || c.status || '') + '</td>' +
+            '<td>' + esc(c.objective || '') + '</td>' +
+            '<td><button class="secondary" style="padding:4px 8px;font-size:11px;" data-campaign-id="' + esc(c.id || '') + '" onclick="pickCampaignFromBtn(event)">' + esc(c.id || '') + '</button></td>' +
+            '<td>' +
+              '<button class="secondary" style="padding:4px 8px;font-size:11px;" data-campaign-id="' + esc(c.id || '') + '" data-action="pause" onclick="quickCampaignActionFromBtn(event)">Pause</button> ' +
+              '<button class="secondary" style="padding:4px 8px;font-size:11px;" data-campaign-id="' + esc(c.id || '') + '" data-action="resume" onclick="quickCampaignActionFromBtn(event)">Resume</button>' +
+            '</td>' +
+          '</tr>'
+        )).join('')
+        : '<tr><td colspan="5">No campaigns found</td></tr>';
+      document.getElementById('campaignRows').innerHTML = campRows;
+
+      const adsetRows = adsets.length
+        ? adsets.slice(0, 1000).map((a) => (
+          '<tr>' +
+            '<td>' + esc(a.name || '') + '</td>' +
+            '<td>' + esc(a.campaign_id || '') + '</td>' +
+            '<td>' + esc(a.effective_status || a.status || '') + '</td>' +
+            '<td>' + esc(a.id || '') + '</td>' +
+          '</tr>'
+        )).join('')
+        : '<tr><td colspan="4">No ad sets found</td></tr>';
+      document.getElementById('adsetRows').innerHTML = adsetRows;
+
+      const adRows = ads.length
+        ? ads.slice(0, 1500).map((a) => (
+          '<tr>' +
+            '<td>' + esc(a.name || '') + '</td>' +
+            '<td>' + esc(a.adset_id || '') + '</td>' +
+            '<td>' + esc(a.effective_status || a.status || '') + '</td>' +
+            '<td>' + esc(a.id || '') + '</td>' +
+          '</tr>'
+        )).join('')
+        : '<tr><td colspan="4">No ads found</td></tr>';
+      document.getElementById('adRows').innerHTML = adRows;
+    }
+
+    function pickCampaign(id) {
+      if (!id) return;
+      document.getElementById('campaignId').value = id;
+      const filteredAdsets = appState.workspaceFull.adsets.filter((a) => String(a.campaign_id || '') === String(id));
+      const filteredAds = appState.workspaceFull.ads.filter((a) => String(a.campaign_id || '') === String(id));
+      renderWorkspaceTables({
+        campaigns: appState.workspaceFull.campaigns,
+        adsets: filteredAdsets,
+        ads: filteredAds
+      });
+      show({ selected_campaign_id: id, filtered_adsets: filteredAdsets.length, filtered_ads: filteredAds.length });
+    }
+
+    function pickCampaignFromBtn(ev) {
+      const id = ev && ev.currentTarget ? String(ev.currentTarget.getAttribute('data-campaign-id') || '') : '';
+      if (id) pickCampaign(id);
+    }
+
+    async function loadAccounts() {
+      try {
+        const selectorRes = await fetch('/entities/ad-accounts?limit=2000&offset=0', { headers: headersForBinary() });
+        const selectorJson = await selectorRes.json();
+        const allRows = Array.isArray(selectorJson && selectorJson.data) ? selectorJson.data : [];
+        appState.accounts = allRows;
+        renderAccountOptions(allRows);
+        document.getElementById('accountMeta').textContent = allRows.length + ' account(s) available.';
+        await loadAccountsPage(0, true);
+        if (!account() && allRows.length > 0) {
+          setAccount(String(allRows[0].id || ''));
+          await loadWorkspace();
+        }
+        show({ request: '/entities/ad-accounts', status: selectorRes.status, ok: selectorRes.ok, accounts: allRows.length });
+      } catch (e) {
+        show(String(e));
+      }
+    }
+
+    async function loadAccountsPage(offset, preserve) {
+      const nextOffset = Math.max(0, offset);
+      try {
+        const limit = appState.pagination.accounts.limit;
+        const res = await fetch('/entities/ad-accounts?limit=' + limit + '&offset=' + nextOffset, { headers: headersForBinary() });
+        const json = await res.json();
+        const rows = Array.isArray(json && json.data) ? json.data : [];
+        const page = json && json.pagination ? json.pagination : {};
+        appState.pagination.accounts = {
+          limit: page.limit || limit,
+          offset: page.offset || nextOffset,
+          total: page.total || rows.length,
+          returned: page.returned || rows.length
+        };
+        renderAccountRows(rows);
+        renderPaginationMeta();
+        if (!preserve) show({ request: '/entities/ad-accounts', pagination: appState.pagination.accounts });
+      } catch (e) {
+        show(String(e));
+      }
+    }
+
+    function changeAccountsPage(delta) {
+      const p = appState.pagination.accounts;
+      const nextOffset = Math.max(0, (p.offset || 0) + ((p.limit || 25) * delta));
+      if (delta > 0 && nextOffset >= (p.total || 0)) return;
+      loadAccountsPage(nextOffset, false);
+    }
+
+    async function seedAccounts() {
+      const q = account() ? ('?account_id=' + enc(account())) : '';
+      const result = await run('POST', '/accounts/seed' + q);
+      if (result && result.response && Array.isArray(result.response.accounts)) {
+        appState.accounts = result.response.accounts;
+        renderAccountOptions(appState.accounts);
+        document.getElementById('accountMeta').textContent = appState.accounts.length + ' account(s) synced in DB.';
+        appState.pagination.accounts.offset = 0;
+        loadAccountsPage(0, true);
+      }
+    }
+
+    async function loadWorkspace() {
+      if (!account()) {
+        show('Select an account first.');
+        return;
+      }
+      try {
+        const cp = appState.pagination.campaigns;
+        const sp = appState.pagination.adsets;
+        const dp = appState.pagination.ads;
+        const q = [
+          'account_id=' + enc(account()),
+          'campaigns_limit=' + (cp.limit || 25),
+          'campaigns_offset=' + (cp.offset || 0),
+          'adsets_limit=' + (sp.limit || 25),
+          'adsets_offset=' + (sp.offset || 0),
+          'ads_limit=' + (dp.limit || 25),
+          'ads_offset=' + (dp.offset || 0)
+        ].join('&');
+        const res = await fetch('/accounts/workspace?' + q, { headers: headersForBinary() });
+        const json = await res.json();
+        if (!res.ok) {
+          show({ request: '/accounts/workspace', status: res.status, response: json });
+          return;
+        }
+        appState.workspaceFull = {
+          campaigns: Array.isArray(json.campaigns) ? json.campaigns : [],
+          adsets: Array.isArray(json.adsets) ? json.adsets : [],
+          ads: Array.isArray(json.ads) ? json.ads : []
+        };
+        const wp = json && json.pagination ? json.pagination : {};
+        const upd = (k) => {
+          const p = wp[k] || {};
+          appState.pagination[k] = {
+            limit: p.limit || appState.pagination[k].limit,
+            offset: p.offset || 0,
+            total: p.total || 0,
+            returned: p.returned || 0
+          };
+        };
+        upd('campaigns');
+        upd('adsets');
+        upd('ads');
+        renderWorkspaceTables(json);
+        renderPaginationMeta();
+        const name = json && json.account && json.account.name ? json.account.name : account();
+        document.getElementById('accountMeta').textContent = 'Loaded ' + name + ' (' + account() + ')';
+        show({ request: '/accounts/workspace', account_id: account(), counts: json.counts || {} });
+      } catch (e) {
+        show(String(e));
+      }
+    }
+
+    function clearCampaignFilter() {
+      document.getElementById('campaignId').value = '';
+      loadWorkspace();
+      show({ workspace_filter: 'cleared' });
+    }
+
+    function changeWorkspacePage(kind, delta) {
+      const p = appState.pagination[kind];
+      if (!p) return;
+      if (!account()) {
+        show('Select an account first.');
+        return;
+      }
+      const nextOffset = Math.max(0, (p.offset || 0) + ((p.limit || 25) * delta));
+      if (delta > 0 && nextOffset >= (p.total || 0)) return;
+      p.offset = nextOffset;
+      loadWorkspace();
+    }
+
+    async function quickCampaignAction(campaignId, action) {
+      if (!campaignId || !account()) {
+        show('Account and campaign are required.');
+        return;
+      }
+      const path = action === 'resume' ? '/campaigns/resume' : '/campaigns/pause';
+      await run('POST', path, { campaign_id: campaignId, account_id: account(), confirm: true }, { risky: true });
+      await loadWorkspace();
+    }
+
+    function quickCampaignActionFromBtn(ev) {
+      const el = ev && ev.currentTarget ? ev.currentTarget : null;
+      if (!el) return;
+      const campaignId = String(el.getAttribute('data-campaign-id') || '');
+      const action = String(el.getAttribute('data-action') || 'pause');
+      quickCampaignAction(campaignId, action);
+    }
+
+    function pushChat(roleName, text) {
+      const log = document.getElementById('chatLog');
+      const entry = document.createElement('div');
+      entry.className = 'chat-msg';
+      entry.innerHTML = '<b>' + esc(roleName) + ':</b> ' + esc(text);
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const command = (input.value || '').trim();
+      if (!command) return;
+      if (!account()) {
+        show('Select an account first.');
+        return;
+      }
+      input.value = '';
+      pushChat('You', command);
+      const started = Date.now();
+      try {
+        const terminalMode = document.getElementById('terminalChatMode').checked;
+        const endpoint = terminalMode ? '/chat/terminal' : '/operator/command';
+        const payload = terminalMode
+          ? { prompt: command, account_id: account(), provider: chatProvider(), model: chatModel() || undefined }
+          : { command, account_id: account() };
+        let res = await fetch(endpoint, {
+          method: 'POST',
+          headers: headersForJson(),
+          body: JSON.stringify(payload)
+        });
+
+        let json = {};
+        try { json = await res.json(); } catch (_) {}
+
+        // Fallback to operator command if terminal bridge is not configured.
+        if (terminalMode && !res.ok && res.status === 400) {
+          const msg = String((json && json.message) || '').toLowerCase();
+          if (msg.includes('chat bridge command not configured')) {
+            pushChat('System', 'Terminal bridge indisponivel; usando operator mode.');
+            res = await fetch('/operator/command', {
+              method: 'POST',
+              headers: headersForJson(),
+              body: JSON.stringify({ command, account_id: account() })
+            });
+            try { json = await res.json(); } catch (_) { json = {}; }
+          }
+        }
+
+        if (json && json.output) {
+          pushChat('Assistant', String(json.output));
+        } else {
+          pushChat('Assistant', JSON.stringify(json, null, 2));
+        }
+        show({
+          request: endpoint,
+          command,
+          account_id: account(),
+          status: res.status,
+          elapsed_ms: Date.now() - started,
+          response: json
+        });
+      } catch (e) {
+        pushChat('Assistant', String(e));
+        show(String(e));
+      }
+    }
+
+    function chatQuick(cmd) {
+      document.getElementById('chatInput').value = cmd;
+      sendChat();
+    }
+
+    async function run(method, path, body, opts) {
+      const options = opts || {};
+      const risky = !!options.risky;
+
+      if (risky && !requireGuardrails(path)) return;
+
+      if ((path.includes('account_id=') || hasAccountGuard(path, body)) && !account()) {
+        show('Account ID is required for this operation.');
+        return;
+      }
+
+      try {
+        const startedAt = Date.now();
+        const res = await fetch(path, {
+          method,
+          headers: headersForJson(),
+          body: body ? JSON.stringify(body) : undefined
+        });
+
+        let json;
+        const cloned = res.clone();
+        try {
+          json = await res.json();
+        } catch (_) {
+          json = { status: res.status, ok: res.ok, text: await cloned.text() };
+        }
+
+        const envelope = {
+          request: { method, path, body: body || null },
+          response: json,
+          meta: {
+            ok: res.ok,
+            status: res.status,
+            elapsed_ms: Date.now() - startedAt,
+            at: new Date().toISOString()
+          }
+        };
+        show(envelope);
+
+        if (path === '/health') {
+          const label = inferHealthLabel(json, res.ok);
+          setChip('healthChip', toLevel(label), label);
+        }
+
+        if (path === '/policy') {
+          const label = inferPolicyLabel(json, res.ok);
+          setChip('policyChip', toLevel(label), label);
+        }
+
+        if (path === '/auth/session/me' || path === '/auth/session/create') {
+          const hasSession = !!(json && (json.session_id || json.id || json.session || sessionToken()));
+          if (hasSession || res.ok) {
+            setChip('sessionChip', 'ok', 'Active Session');
+          } else {
+            setChip('sessionChip', 'warn', 'No Session');
+          }
+        }
+
+        return envelope;
+      } catch (e) {
+        const msg = String(e);
+        show(msg);
+        if (path === '/health') setChip('healthChip', 'danger', 'Health Error');
+        if (path === '/policy') setChip('policyChip', 'danger', 'Policy Error');
+      }
+    }
+
+    async function downloadCsv(path, filename) {
+      try {
+        const res = await fetch(path, { headers: headersForBinary() });
+        if (!res.ok) {
+          let err;
+          try { err = await res.json(); } catch (_) { err = await res.text(); }
+          show({ request: path, status: res.status, error: err });
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'report.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        show('CSV download started: ' + a.download);
+      } catch (e) {
+        show(String(e));
+      }
+    }
+
+    async function uploadCreatives() {
+      const files = document.getElementById('files').files;
+      if (!account()) {
+        show('Account ID is required.');
+        return;
+      }
+      if (!files || files.length === 0) {
+        show('Select at least one file.');
+        return;
+      }
+
+      try {
+        const fd = new FormData();
+        fd.append('account_id', account());
+        for (const f of files) fd.append('file', f, f.name);
+
+        const headers = { 'X-Operator-Role': role() };
+        if (apiKey()) headers['Authorization'] = 'Bearer ' + apiKey();
+        if (sessionToken()) headers['X-Session-Token'] = sessionToken();
+
+        const res = await fetch('/creatives/upload', {
+          method: 'POST',
+          headers,
+          body: fd
+        });
+
+        const json = await res.json();
+        show({ request: '/creatives/upload', status: res.status, ok: res.ok, response: json });
+      } catch (e) {
+        show(String(e));
+      }
+    }
+
+    function operator() {
+      const command = document.getElementById('command').value.trim();
+      if (!command) {
+        show('Enter a command.');
+        return;
+      }
+      run('POST', '/operator/command', { command, account_id: account() });
+    }
+
+    function createKey() {
+      const scopesRaw = keyScopes();
+      const account_ids = scopesRaw ? scopesRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+      run('POST', '/auth/keys/create', {
+        role: keyRole(),
+        label: keyLabel(),
+        account_ids,
+        allow_global: account_ids.length === 0
+      });
+    }
+
+    function revokeKey() {
+      if (!revokeKeyId()) {
+        show('Provide a key_id to revoke.');
+        return;
+      }
+      run('POST', '/auth/keys/revoke', { key_id: revokeKeyId() }, { risky: true });
+    }
+
+    async function createSession() {
+      if (!apiKey()) {
+        show('Provide API Key to mint a session.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/auth/session/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Operator-Role': role(),
+            'Authorization': 'Bearer ' + apiKey()
+          },
+          body: JSON.stringify({ api_key: apiKey(), ttl_hours: 12 })
+        });
+
+        const json = await res.json();
+        if (json && json.session_id) {
+          document.getElementById('sessionToken').value = json.session_id;
+          setChip('sessionChip', 'ok', 'Session Minted');
+        } else {
+          setChip('sessionChip', res.ok ? 'ok' : 'warn', res.ok ? 'Session Ready' : 'Session Unknown');
+        }
+        show({ request: '/auth/session/create', status: res.status, ok: res.ok, response: json });
+      } catch (e) {
+        show(String(e));
+        setChip('sessionChip', 'danger', 'Session Error');
+      }
+    }
+
+    function pauseCampaign() {
+      if (!campaign()) {
+        show('Campaign ID is required for pause.');
+        return;
+      }
+      run('POST', '/campaigns/pause', { campaign_id: campaign(), account_id: account(), confirm: true }, { risky: true });
+    }
+
+    function resumeCampaign() {
+      if (!campaign()) {
+        show('Campaign ID is required for resume.');
+        return;
+      }
+      run('POST', '/campaigns/resume', { campaign_id: campaign(), account_id: account(), confirm: true }, { risky: true });
+    }
+
+    function approveCreative() {
+      if (!creative()) {
+        show('Creative ID is required to approve.');
+        return;
+      }
+      run('POST', '/creatives/approve', { creative_id: creative(), account_id: account(), confirm: true }, { risky: true });
+    }
+
+    function rejectCreative() {
+      if (!creative()) {
+        show('Creative ID is required to reject.');
+        return;
+      }
+      run('POST', '/creatives/reject', { creative_id: creative(), account_id: account(), confirm: true }, { risky: true });
+    }
+
+    function linkCreativeToCampaign() {
+      if (!creative()) {
+        show('Creative ID is required for linkage.');
+        return;
+      }
+      if (!creativeCampaign()) {
+        show('Campaign ID is required for linkage.');
+        return;
+      }
+      run(
+        'POST',
+        '/creatives/link-campaign',
+        {
+          creative_id: creative(),
+          campaign_id: creativeCampaign(),
+          account_id: account(),
+          relation_type: 'attached'
+        },
+        { risky: true }
+      );
+    }
+
+    async function checkHealth() {
+      const result = await run('GET', '/health');
+      if (result && result.meta && result.meta.ok) {
+        const label = inferHealthLabel(result.response, true);
+        setChip('healthChip', toLevel(label), label);
+      }
+    }
+
+    async function checkPolicy() {
+      const result = await run('GET', '/policy');
+      if (result && result.meta && result.meta.ok) {
+        const label = inferPolicyLabel(result.response, true);
+        setChip('policyChip', toLevel(label), label);
+      }
+    }
+
+    async function scanAlerts() {
+      try {
+        const res = await fetch('/alerts/health', { headers: headersForBinary() });
+        const json = await res.json();
+        if (!res.ok) {
+          show({ request: '/alerts/health', status: res.status, response: json });
+          setChip('alertsChip', 'danger', 'Alert scan failed');
+          return;
+        }
+        const alerts = Array.isArray(json && json.alerts) ? json.alerts : [];
+        const level = alerts.some((a) => String(a.severity || '').toLowerCase() === 'warn')
+          ? 'warn'
+          : (alerts.some((a) => String(a.severity || '').toLowerCase() === 'error') ? 'danger' : 'ok');
+        const label = alerts.length > 0 ? (alerts.length + ' active alerts') : 'No active alerts';
+        setChip('alertsChip', level, label);
+        show({ request: '/alerts/health', status: res.status, response: json });
+      } catch (e) {
+        setChip('alertsChip', 'danger', 'Alert scan failed');
+        show(String(e));
+      }
+    }
+
+    document.getElementById('sessionToken').addEventListener('input', () => {
+      if (sessionToken()) {
+        setChip('sessionChip', 'info', 'Token Loaded');
+      } else {
+        setChip('sessionChip', 'warn', 'No Session');
+      }
+    });
+
+    document.getElementById('safetyToggle').addEventListener('change', () => {
+      const enabled = guardrailsEnabled();
+      setChip('liveMode', enabled ? 'info' : 'warn', enabled ? 'Safe Mode Enabled' : 'Safe Mode Disabled');
+    });
+
+    document.getElementById('accountSelect').addEventListener('change', (ev) => {
+      const id = String(ev.target.value || '').trim();
+      setAccount(id);
+      resetWorkspacePagination();
+      if (id) loadWorkspace();
+    });
+
+    document.getElementById('chatInput').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        sendChat();
+      }
+    });
+
+    window.addEventListener('load', async () => {
+      await checkHealth();
+      await checkPolicy();
+      await loadAccounts();
+      if (account()) {
+        const found = appState.accounts.some((a) => String(a.id || '') === account());
+        if (found) {
+          setAccount(account());
+          await loadWorkspace();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

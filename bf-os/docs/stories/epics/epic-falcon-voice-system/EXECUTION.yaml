@@ -1,0 +1,99 @@
+execution:
+  epic_id: EPIC-FALCON-VOICE-001
+  name: falcon-voice-system
+  template: epic-orchestration
+  workflow: brownfield-fullstack
+  mode: interactive
+  owner: pm
+  phase: completed
+  started_on: 2026-02-22
+  completed_on: 2026-02-22
+  current_story: none
+
+  stories:
+    - id: STORY-FALCON-001.1
+      status: done
+    - id: STORY-FALCON-001.2
+      status: done
+    - id: STORY-FALCON-001.3
+      status: done
+    - id: STORY-FALCON-001.4
+      status: done
+    - id: STORY-FALCON-001.5
+      status: done
+    - id: STORY-FALCON-001.6
+      status: done
+    - id: STORY-FALCON-001.7
+      status: done
+    - id: STORY-FALCON-001.8
+      status: done
+    - id: STORY-FALCON-001.9
+      status: done
+    - id: STORY-FALCON-001.10
+      status: done
+    - id: STORY-FALCON-001.11
+      status: done
+    - id: STORY-FALCON-001.12
+      status: done
+    - id: STORY-FALCON-001.13
+      status: done
+    - id: STORY-FALCON-001.14
+      status: done
+
+  waves:
+    - wave: 1
+      name: foundation-and-audio
+      stories:
+        - STORY-FALCON-001.1
+        - STORY-FALCON-001.2
+        - STORY-FALCON-001.3
+        - STORY-FALCON-001.4
+        - STORY-FALCON-001.5
+      gate: pass
+
+    - wave: 2
+      name: intelligence-and-providers
+      stories:
+        - STORY-FALCON-001.6
+        - STORY-FALCON-001.7
+        - STORY-FALCON-001.8
+        - STORY-FALCON-001.9
+        - STORY-FALCON-001.13
+        - STORY-FALCON-001.14
+      gate: pass
+
+    - wave: 3
+      name: orchestration-ui-cli
+      stories:
+        - STORY-FALCON-001.10
+        - STORY-FALCON-001.11
+        - STORY-FALCON-001.12
+      gate: pass
+
+  validation:
+    module_require_check: pass
+    falcon_help: pass
+    falcon_status: pass
+    config_loader_merge: pass
+    config_validation_negative_case: pass
+    audio_capture_smoke: pass
+    audio_playback_smoke: pass
+    router_smoke: pass
+    wake_word_smoke: pass
+    provider_switcher_smoke: pass
+    agent_memory_smoke: pass
+    orchestrator_smoke_no_stt_tts: pass
+    terminal_ui_plain_mode_smoke: pass
+    bridge_execute_stream_timeout_contract: pass
+    falcon_startup_with_core_config: pass
+    app_local_jest_tests: blocked_jest_not_installed_in_app_context
+    aios_cli_full_boot: pass
+
+  blockers:
+    - id: BLK-001
+      area: test-runtime
+      description: App-level Jest test command cannot run in package context.
+      detail: `npm test` in `BF-OS/apps/falcon-voice` fails with `jest: command not found`.
+      ownership: environment
+
+  next_action: wire app-local test runtime, then run end-to-end live pipeline tests (credentials + hardware)

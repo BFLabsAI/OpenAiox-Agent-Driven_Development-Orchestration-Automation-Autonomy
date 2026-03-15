@@ -1,0 +1,53 @@
+execution:
+  epic_id: EPIC-CGM-003
+  name: client-group-management-release-operations
+  template: epic-orchestration
+  mode: sequential
+  owner: pm
+  phase: planning
+  current_story: STORY-CGM-003.1
+
+  gates:
+    - id: gate_release
+      name: release_readiness
+      required: true
+      checks:
+        - deploy_pipeline_green
+        - config_validation_green
+        - canary_guardrails_defined
+
+    - id: gate_ops
+      name: operational_readiness
+      required: true
+      checks:
+        - dashboards_live
+        - alerts_routed
+        - oncall_runbook_approved
+
+    - id: gate_go_live
+      name: go_live_approval
+      required: true
+      checks:
+        - canary_successful
+        - rollback_drill_passed
+        - stakeholder_signoff
+
+  pipeline:
+    - id: story_003_1
+      story: STORY-CGM-003.1
+      status: draft
+      objective: deploy_and_promotion_pipeline
+    - id: story_003_2
+      story: STORY-CGM-003.2
+      status: draft
+      objective: observability_and_alert_routing
+    - id: story_003_3
+      story: STORY-CGM-003.3
+      status: draft
+      objective: frontend_ops_portal_prod_alignment
+    - id: story_003_4
+      story: STORY-CGM-003.4
+      status: draft
+      objective: canary_and_rollback_go_live
+
+  next_action: start_story_003_1
